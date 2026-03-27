@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сольфеджио — Часть 1</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Onest:wght@300;400;500&display=swap');
+
+:root {
+  --bg:#08080e; --card:#0f0f1a; --border:#1e1e2e;
+  --a:#7c6dff; --a2:#ff6d9e; --a3:#6dffd4;
+  --t:#e2e2ee; --m:#555577;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font-family:'Onest',sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+
+/* HEADER */
+.hdr{padding:30px 0 18px}
+.tag{font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:4px;color:var(--m);text-transform:uppercase;margin-bottom:8px}
+.ttl{font-family:'Unbounded',sans-serif;font-size:clamp(28px,7vw,50px);font-weight:900;line-height:1;background:linear-gradient(120deg,#fff 20%,var(--a) 60%,var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.sub{font-size:13px;color:var(--m)}
+
+/* PROGRESS */
+.prog{margin:16px 0 22px}
+.prog-t{background:#1a1a2c;border-radius:99px;height:3px;overflow:hidden}
+.prog-f{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .4s}
+.prog-l{font-size:10px;color:var(--m);text-align:right;margin-top:4px;font-family:'Unbounded',sans-serif}
+
+/* NAV */
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:22px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex-shrink:0;padding:7px 13px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--m);font-family:'Onest',sans-serif;font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.nb:hover{border-color:var(--a);color:var(--t)}
+.nb.act{background:var(--a);border-color:var(--a);color:#fff}
+.nb.done{border-color:var(--a3);color:var(--a3)}
+
+/* SECTIONS */
+.sec{display:none}
+.sec.on{display:block}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.ct{font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:2px;color:var(--a);text-transform:uppercase;margin-bottom:12px}
+p{font-size:14px;line-height:1.75;color:#c0c0de;margin-bottom:10px}
+p:last-child{margin-bottom:0}
+.hl{color:var(--a);font-weight:600}
+.hl2{color:var(--a2);font-weight:600}
+.hl3{color:var(--a3);font-weight:600}
+
+/* TABLE */
+.tw{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#0a0a14;padding:8px 11px;text-align:left;font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:1px;color:var(--m);border-bottom:1px solid var(--border)}
+td{padding:9px 11px;border-bottom:1px solid #111122;line-height:1.5}
+tr:last-child td{border-bottom:none}
+
+/* STAFF SVG */
+.staff-wrap{background:#111122;border-radius:10px;padding:20px 16px;margin:12px 0;overflow-x:auto}
+svg.staff{display:block;min-width:480px;width:100%}
+
+/* SCALE VISUAL */
+.sc{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:12px 0}
+.sn{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:8px;font-weight:700;flex-shrink:0}
+.sn-t{background:var(--a);color:#fff}
+.sn-n{background:#1a1a2e;border:1px solid var(--border);color:var(--t)}
+.sb{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sl{font-size:9px;color:var(--m);font-family:'Unbounded',sans-serif}
+.sa{color:#333355;font-size:11px;margin-bottom:12px}
+
+/* INTERVALS */
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
+.ic{background:#0a0a14;border:1px solid var(--border);border-radius:10px;padding:12px}
+.in{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--a);margin-bottom:5px}
+.ia{font-size:18px;font-weight:700;margin-bottom:3px}
+.is{font-size:11px;color:var(--m)}
+
+/* QUIZ */
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.qn{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--m);margin-bottom:8px}
+.qq{font-size:15px;font-weight:500;margin-bottom:16px;line-height:1.6}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ob{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#0a0a14;color:#c0c0de;font-family:'Onest',sans-serif;font-size:13px;cursor:pointer;text-align:left;transition:all .18s}
+.ob:hover:not(:disabled){border-color:var(--a);background:rgba(124,109,255,.08)}
+.ob.ok{border-color:var(--a3)!important;background:rgba(109,255,212,.1)!important;color:var(--a3)!important}
+.ob.err{border-color:var(--a2)!important;background:rgba(255,109,158,.1)!important;color:var(--a2)!important}
+.ob:disabled{cursor:default}
+.qf{font-size:13px;font-weight:500;min-height:18px}
+.qf.ok{color:var(--a3)}
+.qf.err{color:var(--a2)}
+.res{background:var(--card);border:1px solid var(--a3);border-radius:14px;padding:30px 20px;text-align:center;margin-bottom:14px}
+
+/* BUTTONS */
+.btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.btn{padding:11px 22px;border-radius:99px;border:none;font-family:'Onest',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.bp{background:var(--a);color:#fff}
+.bp:hover{background:#9080ff}
+.bs{background:transparent;border:1px solid var(--border);color:var(--m)}
+.bs:hover{border-color:var(--a);color:var(--t)}
+
+/* CIRCLE */
+.circle-wrap{text-align:center;margin:14px 0}
+
+@media(max-width:480px){
+  .qo{grid-template-columns:1fr}
+  .ig{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="tag">Артём · Курс · Часть 1</div>
+  <div class="ttl">СОЛЬФЕДЖИО</div>
+  <div class="sub">База — с нуля до уверенного уровня</div>
+  <div class="prog">
+    <div class="prog-t"><div class="prog-f" id="pf" style="width:12%"></div></div>
+    <div class="prog-l" id="pl">Глава 1 из 8</div>
+  </div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<!-- ===== SEC 0 ===== -->
+<div class="sec on" id="s0">
+  <div class="card">
+    <div class="ct">Что ты уже знаешь</div>
+    <p>Ты знаешь 7 нот — <span class="hl">До, Ре, Ми, Фа, Соль, Ля, Си</span> — и их положение на клавиатуре. Знаешь бемоль ♭, диез ♯, бекар ♮.</p>
+    <p>Сольфеджио — система которая объясняет <span class="hl2">как ноты взаимодействуют</span>: расстояния между ними, ритм, тональности, аккорды.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Нотный стан</div>
+    <p>Ноты записываются на <span class="hl">пяти линиях</span>. Чем выше нота — тем выше на стане.</p>
+    <div class="staff-wrap">
+      <svg class="staff" viewBox="0 0 580 140">
+        <line x1="50" y1="30" x2="560" y2="30" stroke="#3a3a5a" stroke-width="1.5"/>
+        <line x1="50" y1="50" x2="560" y2="50" stroke="#3a3a5a" stroke-width="1.5"/>
+        <line x1="50" y1="70" x2="560" y2="70" stroke="#3a3a5a" stroke-width="1.5"/>
+        <line x1="50" y1="90" x2="560" y2="90" stroke="#3a3a5a" stroke-width="1.5"/>
+        <line x1="50" y1="110" x2="560" y2="110" stroke="#3a3a5a" stroke-width="1.5"/>
+        <text x="48" y="98" font-size="78" fill="#7c6dff" font-family="serif">𝄞</text>
+        <!-- До + доп. линия -->
+        <line x1="116" y1="130" x2="144" y2="130" stroke="#6dffd4" stroke-width="1.5"/>
+        <ellipse cx="130" cy="130" rx="10" ry="7" fill="#6dffd4" transform="rotate(-15,130,130)"/>
+        <line x1="140" y1="130" x2="140" y2="85" stroke="#6dffd4" stroke-width="1.5"/>
+        <text x="124" y="147" font-size="10" fill="#6dffd4" font-family="Onest,sans-serif">До</text>
+        <!-- Ре -->
+        <ellipse cx="185" cy="120" rx="10" ry="7" fill="#c0c0de" transform="rotate(-15,185,120)"/>
+        <line x1="195" y1="120" x2="195" y2="75" stroke="#888" stroke-width="1.5"/>
+        <text x="179" y="137" font-size="10" fill="#c0c0de" font-family="Onest,sans-serif">Ре</text>
+        <!-- Ми -->
+        <ellipse cx="240" cy="110" rx="10" ry="7" fill="#c0c0de" transform="rotate(-15,240,110)"/>
+        <line x1="250" y1="110" x2="250" y2="65" stroke="#888" stroke-width="1.5"/>
+        <text x="234" y="127" font-size="10" fill="#c0c0de" font-family="Onest,sans-serif">Ми</text>
+        <!-- Фа -->
+        <ellipse cx="295" cy="100" rx="10" ry="7" fill="#c0c0de" transform="rotate(-15,295,100)"/>
+        <line x1="305" y1="100" x2="305" y2="55" stroke="#888" stroke-width="1.5"/>
+        <text x="289" y="117" font-size="10" fill="#c0c0de" font-family="Onest,sans-serif">Фа</text>
+        <!-- Соль -->
+        <ellipse cx="350" cy="90" rx="10" ry="7" fill="#7c6dff" transform="rotate(-15,350,90)"/>
+        <line x1="340" y1="90" x2="340" y2="45" stroke="#7c6dff" stroke-width="1.5"/>
+        <text x="337" y="107" font-size="10" fill="#7c6dff" font-family="Onest,sans-serif">Соль</text>
+        <!-- Ля -->
+        <ellipse cx="410" cy="80" rx="10" ry="7" fill="#c0c0de" transform="rotate(-15,410,80)"/>
+        <line x1="420" y1="80" x2="420" y2="35" stroke="#888" stroke-width="1.5"/>
+        <text x="404" y="97" font-size="10" fill="#c0c0de" font-family="Onest,sans-serif">Ля</text>
+        <!-- Си -->
+        <ellipse cx="465" cy="70" rx="10" ry="7" fill="#c0c0de" transform="rotate(-15,465,70)"/>
+        <line x1="475" y1="70" x2="475" y2="25" stroke="#888" stroke-width="1.5"/>
+        <text x="459" y="87" font-size="10" fill="#c0c0de" font-family="Onest,sans-serif">Си</text>
+        <!-- До² -->
+        <ellipse cx="520" cy="60" rx="10" ry="7" fill="#6dffd4" transform="rotate(-15,520,60)"/>
+        <line x1="530" y1="60" x2="530" y2="15" stroke="#6dffd4" stroke-width="1.5"/>
+        <text x="514" y="77" font-size="10" fill="#6dffd4" font-family="Onest,sans-serif">До²</text>
+      </svg>
+    </div>
+    <p>Скрипичный ключ (<span class="hl">𝄞</span>) завивается вокруг второй линии снизу — это нота <span class="hl2">Соль</span>. Поэтому его называют ключ Соль.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Октавы</div>
+    <p>7 нот повторяются по всей клавиатуре — каждое повторение это <span class="hl">октава</span>. «До первой» (C4) — До посередине пианино, базовая точка отсчёта.</p>
+  </div>
+  <div class="btns"><button class="btn bp" onclick="go(1)">Следующая →</button></div>
+</div>
+
+<!-- ===== SEC 1 ===== -->
+<div class="sec" id="s1">
+  <div class="card">
+    <div class="ct">Длительности нот</div>
+    <p>Нота — это высота звука <span class="hl">и</span> время звучания. Длительности:</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Название</th><th>Символ</th><th>Доли</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">Целая</span></td><td>○</td><td>4</td></tr>
+          <tr><td><span class="hl2">Половинная</span></td><td>♩ (пустая)</td><td>2</td></tr>
+          <tr><td>Четверть</td><td>♩</td><td>1</td></tr>
+          <tr><td>Восьмая</td><td>♪</td><td>½</td></tr>
+          <tr><td>Шестнадцатая</td><td>𝅘𝅥𝅯</td><td>¼</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Каждая следующая — <span class="hl2">вдвое короче</span> предыдущей.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Точка и лига</div>
+    <p><span class="hl">Точка</span> после ноты = длительность × 1.5. Четверть с точкой = 1.5 доли.</p>
+    <p><span class="hl2">Лига</span> — дуга между двумя одинаковыми нотами. Они сливаются в одну. Половинная + четверть = 3 доли одним звуком.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(0)">← Назад</button>
+    <button class="btn bp" onclick="go(2)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 2 ===== -->
+<div class="sec" id="s2">
+  <div class="card">
+    <div class="ct">Такт и размер</div>
+    <p><span class="hl">Такт</span> — ритмическая клетка. Вертикальные черты делят нотный стан на такты.</p>
+    <p><span class="hl2">Размер</span> — дробь в начале: верхнее число = количество долей в такте, нижнее = какая нота равна одной доле.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Размер</th><th>Расшифровка</th><th>Характер</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">4/4</span></td><td>4 четверти</td><td>Марш, поп, рок</td></tr>
+          <tr><td><span class="hl2">3/4</span></td><td>3 четверти</td><td>Вальс</td></tr>
+          <tr><td><span class="hl3">2/4</span></td><td>2 четверти</td><td>Полька, марш</td></tr>
+          <tr><td><span class="hl">6/8</span></td><td>6 восьмых</td><td>Покачивание</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Сильная доля</div>
+    <p>В каждом такте первая доля — <span class="hl">сильная</span>, на неё приходится акцент. В 4/4 сильные — 1 и 3, слабые — 2 и 4.</p>
+    <p><span class="hl2">Синкопа</span> — нота начинается на слабой доле и переходит через сильную. Основа джаза и хип-хопа.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(1)">← Назад</button>
+    <button class="btn bp" onclick="go(3)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 3 ===== -->
+<div class="sec" id="s3">
+  <div class="card">
+    <div class="ct">Интервал</div>
+    <p><span class="hl">Интервал</span> — расстояние между двумя нотами. Измеряется в ступенях и полутонах.</p>
+    <p>Полутон — минимальное расстояние: соседние клавиши включая чёрные. Тон = 2 полутона.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Все интервалы</div>
+    <div class="ig" id="igrid"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Мнемоники — узнай на слух</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Интервал</th><th>Мелодия-подсказка</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">м.2</span></td><td>Тема «Челюстей» — Jaws</td></tr>
+          <tr><td><span class="hl">б.2</span></td><td>Happy Birthday (первые 2 ноты)</td></tr>
+          <tr><td><span class="hl2">м.3</span></td><td>Smoke on the Water — рифф</td></tr>
+          <tr><td><span class="hl2">б.3</span></td><td>When the Saints Go Marching In</td></tr>
+          <tr><td><span class="hl">ч.4</span></td><td>Here Comes the Bride</td></tr>
+          <tr><td><span class="hl3">тт</span></td><td>The Simpsons — тема</td></tr>
+          <tr><td><span class="hl">ч.5</span></td><td>Star Wars — главная тема</td></tr>
+          <tr><td><span class="hl2">б.6</span></td><td>My Bonnie Lies Over the Ocean</td></tr>
+          <tr><td><span class="hl3">ч.8</span></td><td>Somewhere Over the Rainbow</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(2)">← Назад</button>
+    <button class="btn bp" onclick="go(4)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 4 ===== -->
+<div class="sec" id="s4">
+  <div class="card">
+    <div class="ct">Гамма</div>
+    <p><span class="hl">Гамма</span> — 7 нот по определённой формуле расстояний. Формула определяет характер: светлый (мажор) или тёмный (минор).</p>
+  </div>
+  <div class="card">
+    <div class="ct">Натуральный мажор</div>
+    <p>Формула: <span class="hl">Т Т П Т Т Т П</span> — тон/полутон</p>
+    <div class="sc" id="maj-sc"></div>
+    <p>До мажор — все белые клавиши от До до До. Единственная гамма без знаков.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Натуральный минор</div>
+    <p>Формула: <span class="hl2">Т П Т Т П Т Т</span></p>
+    <div class="sc" id="min-sc"></div>
+    <p>Ля минор — все белые клавиши от Ля до Ля. Параллельный к До мажору.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Параллельные тональности</div>
+    <p>Мажор и минор с одинаковыми нотами — <span class="hl">параллельные</span>. До мажор и Ля минор — параллельные. Чтобы найти параллельный минор — спустись на <span class="hl2">3 полутона вниз</span> от тоники мажора.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(3)">← Назад</button>
+    <button class="btn bp" onclick="go(5)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 5 ===== -->
+<div class="sec" id="s5">
+  <div class="card">
+    <div class="ct">Тональность и ключевые знаки</div>
+    <p><span class="hl">Тональность</span> = гамма + тоника. Когда гамма строится не от До — некоторые ноты надо менять. Эти знаки выставляются в начале нотного стана — <span class="hl2">ключевые знаки</span>.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Квинтовый круг</div>
+    <div class="circle-wrap">
+      <svg viewBox="0 0 280 280" width="240" height="240" style="display:inline-block">
+        <circle cx="140" cy="140" r="115" fill="none" stroke="#1e1e2e" stroke-width="1.5"/>
+        <circle cx="140" cy="140" r="70" fill="none" stroke="#1e1e2e" stroke-width="1.5"/>
+        <text x="140" y="136" text-anchor="middle" fill="#7c6dff" font-family="Unbounded,sans-serif" font-size="8">КВИНТОВЫЙ</text>
+        <text x="140" y="149" text-anchor="middle" fill="#7c6dff" font-family="Unbounded,sans-serif" font-size="8">КРУГ</text>
+        <g id="ck-maj" font-family="Unbounded,sans-serif" font-size="10" fill="#e2e2ee"></g>
+        <g id="ck-min" font-family="Onest,sans-serif" font-size="9" fill="#555577"></g>
+      </svg>
+    </div>
+    <p>По часовой — каждая тональность добавляет <span class="hl">один диез</span>. Против — один <span class="hl2">бемоль</span>.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Знаки</th><th>Мажор</th><th>Параллельный минор</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>До</td><td>Ля</td></tr>
+          <tr><td>1♯</td><td>Соль</td><td>Ми</td></tr>
+          <tr><td>2♯</td><td>Ре</td><td>Си</td></tr>
+          <tr><td>3♯</td><td>Ля</td><td>Фа♯</td></tr>
+          <tr><td>1♭</td><td>Фа</td><td>Ре</td></tr>
+          <tr><td>2♭</td><td>Си♭</td><td>Соль</td></tr>
+          <tr><td>3♭</td><td>Ми♭</td><td>До</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(4)">← Назад</button>
+    <button class="btn bp" onclick="go(6)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 6 ===== -->
+<div class="sec" id="s6">
+  <div class="card">
+    <div class="ct">Аккорд</div>
+    <p><span class="hl">Аккорд</span> — три и более ноты одновременно. Основа — <span class="hl2">трезвучие</span>: тоника + терция + квинта.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Типы трезвучий</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Тип</th><th>Полутоны</th><th>Характер</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">Мажорное</span></td><td>4 + 3</td><td>Светлое, радостное</td></tr>
+          <tr><td><span class="hl2">Минорное</span></td><td>3 + 4</td><td>Тёмное, грустное</td></tr>
+          <tr><td><span class="hl3">Уменьшенное</span></td><td>3 + 3</td><td>Напряжённое</td></tr>
+          <tr><td>Увеличенное</td><td>4 + 4</td><td>Загадочное</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Обращения</div>
+    <p><span class="hl">До-Ми-Соль</span> — основной вид</p>
+    <p><span class="hl2">Ми-Соль-До</span> — первое обращение (секстаккорд)</p>
+    <p><span class="hl3">Соль-До-Ми</span> — второе обращение (квартсекстаккорд)</p>
+  </div>
+  <div class="card">
+    <div class="ct">Септаккорд</div>
+    <p><span class="hl">Септаккорд</span> = трезвучие + ещё одна терция. 4 ноты. Обозначается цифрой 7: Dm7, G7.</p>
+    <p><span class="hl2">Доминантовый септаккорд</span> (V7) — сильное напряжение, «хочет» в тонику. Основа каденции.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(5)">← Назад</button>
+    <button class="btn bp" onclick="go(7)">Финальный тест →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 7 — QUIZ ===== -->
+<div class="sec" id="s7">
+  <div class="card" style="border-color:#7c6dff44;margin-bottom:14px">
+    <div class="ct">Квиз — 10 вопросов</div>
+    <p>Проверь что усвоил из первой части.</p>
+  </div>
+  <div id="qz"></div>
+  <div class="btns"><button class="btn bs" onclick="go(6)">← Назад</button></div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── CHAPTERS ──────────────────────────────────────────────────────────────────
+const CHS = ['Звуки и ноты','Длительности','Такт и метр','Интервалы','Гамма','Тональности','Аккорды','Квиз'];
+let cur = 0;
+const visited = new Set([0]);
+
+function buildNav() {
+  const nav = document.getElementById('nav');
+  nav.innerHTML = CHS.map((c,i) =>
+    `<button class="nb${cur===i?' act':visited.has(i)&&cur!==i?' done':''}" onclick="go(${i})">${i+1}. ${c}</button>`
+  ).join('');
+}
+
+function go(i) {
+  document.getElementById('s'+cur).classList.remove('on');
+  document.getElementById('s'+i).classList.add('on');
+  cur = i;
+  visited.add(i);
+  buildNav();
+  const pct = Math.round(visited.size / CHS.length * 100);
+  document.getElementById('pf').style.width = pct + '%';
+  document.getElementById('pl').textContent = `Глава ${i+1} из ${CHS.length}`;
+  document.getElementById('s'+i).scrollIntoView({behavior:'smooth',block:'start'});
+  if (i === 7) initQuiz();
+}
+
+buildNav();
+
+// ── INTERVALS ─────────────────────────────────────────────────────────────────
+const IVS = [
+  ['Прима','п.1',0],['Мал. секунда','м.2',1],['Бол. секунда','б.2',2],
+  ['Мал. терция','м.3',3],['Бол. терция','б.3',4],['Чист. кварта','ч.4',5],
+  ['Тритон','тт',6],['Чист. квинта','ч.5',7],['Мал. секста','м.6',8],
+  ['Бол. секста','б.6',9],['Мал. септима','м.7',10],['Бол. септима','б.7',11],
+  ['Октава','ч.8',12]
+];
+document.getElementById('igrid').innerHTML = IVS.map(iv =>
+  `<div class="ic"><div class="in">${iv[0]}</div><div class="ia">${iv[1]}</div><div class="is">${iv[2]} пт.</div></div>`
+).join('');
+
+// ── SCALES ────────────────────────────────────────────────────────────────────
+function makeScale(id, notes, formula) {
+  const el = document.getElementById(id);
+  let html = '';
+  notes.forEach((n, i) => {
+    html += `<div class="sb"><div class="sn ${i===0||i===notes.length-1?'sn-t':'sn-n'}">${n}</div><div class="sl">${i+1}</div></div>`;
+    if (i < notes.length-1) html += `<div class="sa">${formula[i]}</div>`;
+  });
+  el.innerHTML = html;
+}
+makeScale('maj-sc',['До','Ре','Ми','Фа','Соль','Ля','Си','До'],['Т','Т','П','Т','Т','Т','П']);
+makeScale('min-sc',['Ля','Си','До','Ре','Ми','Фа','Соль','Ля'],['Т','П','Т','Т','П','Т','Т']);
+
+// ── CIRCLE ────────────────────────────────────────────────────────────────────
+const majKeys = ['До','Соль','Ре','Ля','Ми','Си','Фа♯','До♯','Ля♭','Ми♭','Си♭','Фа'];
+const minKeys = ['ля','ми','си','фа♯','до♯','соль♯','ре♯','ля♯','фа','до','соль','ре'];
+const gmaj = document.getElementById('ck-maj');
+const gmin = document.getElementById('ck-min');
+majKeys.forEach((k,i) => {
+  const a = (i*30-90)*Math.PI/180;
+  const x = 140+96*Math.cos(a), y = 140+96*Math.sin(a);
+  const xm = 140+57*Math.cos(a), ym = 140+57*Math.sin(a);
+  gmaj.innerHTML += `<text x="${x}" y="${y+3}" text-anchor="middle" fill="${i===0?'#7c6dff':'#e2e2ee'}">${k}</text>`;
+  gmin.innerHTML += `<text x="${xm}" y="${ym+3}" text-anchor="middle">${minKeys[i]}</text>`;
+});
+
+// ── QUIZ ──────────────────────────────────────────────────────────────────────
+const QS = [
+  {q:'Сколько линий в нотном стане?', opts:['3','4','5','6'], ans:'5'},
+  {q:'Скрипичный ключ завивается вокруг ноты...', opts:['До','Ре','Ми','Соль'], ans:'Соль'},
+  {q:'Целая нота = сколько четвертей?', opts:['2','3','4','8'], ans:'4'},
+  {q:'Какой размер у вальса?', opts:['2/4','3/4','4/4','6/8'], ans:'3/4'},
+  {q:'Сколько полутонов в большой терции?', opts:['2','3','4','5'], ans:'4'},
+  {q:'Формула натурального мажора?', opts:['Т П Т Т Т П Т','Т Т П Т Т Т П','П Т Т Т П Т Т','Т Т Т П Т Т П'], ans:'Т Т П Т Т Т П'},
+  {q:'Параллельный минор к До мажору?', opts:['Ля минор','Си минор','Ре минор','Ми минор'], ans:'Ля минор'},
+  {q:'Сколько диезов в Соль мажоре?', opts:['0','1','2','3'], ans:'1'},
+  {q:'Мажорное трезвучие в полутонах:', opts:['3+4','4+3','3+3','4+4'], ans:'4+3'},
+  {q:'7 полутонов — это...', opts:['Кварта','Тритон','Квинта','Секста'], ans:'Квинта'},
+];
+let qi=0, sc=0, quizDone=false;
+
+function initQuiz() {
+  qi=0; sc=0; quizDone=false;
+  renderQ();
+}
+
+function renderQ() {
+  const el = document.getElementById('qz');
+  if (quizDone) {
+    const pct = sc/QS.length;
+    const e = pct>=0.9?'🔥':pct>=0.7?'⚡':pct>=0.5?'🎵':'📚';
+    const c = pct>=0.9?'Огонь.':pct>=0.7?'Хорошо, повтори пробелы.':pct>=0.5?'Средне — перечитай теорию.':'Вернись к материалу.';
+    el.innerHTML = `<div class="res"><div style="font-size:48px;margin-bottom:12px">${e}</div><div style="font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;margin-bottom:8px">${sc} / ${QS.length}</div><div style="font-size:13px;color:var(--m);margin-bottom:18px">${c}</div><button class="btn bp" onclick="initQuiz()">Ещё раз</button></div>`;
+    return;
+  }
+  const q = QS[qi];
+  el.innerHTML = `<div class="qcard">
+    <div class="qn">Вопрос ${qi+1} / ${QS.length}</div>
+    <div class="qq">${q.q}</div>
+    <div class="qo">${q.opts.map(o=>`<button class="ob" onclick="pick(this,'${o}')">${o}</button>`).join('')}</div>
+    <div class="qf" id="qf"></div>
+  </div>`;
+}
+
+function pick(btn, chosen) {
+  const ans = QS[qi].ans;
+  btn.parentElement.querySelectorAll('.ob').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === ans) b.classList.add('ok');
+  });
+  const fb = document.getElementById('qf');
+  if (chosen === ans) {
+    btn.classList.add('ok'); sc++;
+    fb.textContent = '✓ Правильно'; fb.className = 'qf ok';
+  } else {
+    btn.classList.add('err');
+    fb.textContent = '✗ Правильно: ' + ans; fb.className = 'qf err';
+  }
+  setTimeout(() => {
+    qi++;
+    if (qi >= QS.length) quizDone = true;
+    renderQ();
+  }, 1200);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сольфеджио — Часть 3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Onest:wght@300;400;500&display=swap');
+
+:root {
+  --bg:#08080e; --card:#0f0f1a; --border:#1e1e2e;
+  --a:#fbbf24; --a2:#f97316; --a3:#34d399;
+  --t:#e2e2ee; --m:#555577;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font-family:'Onest',sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+
+.hdr{padding:30px 0 18px}
+.tag{font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:4px;color:var(--m);text-transform:uppercase;margin-bottom:8px}
+.ttl{font-family:'Unbounded',sans-serif;font-size:clamp(28px,7vw,50px);font-weight:900;line-height:1;background:linear-gradient(120deg,#fff 20%,var(--a) 60%,var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.sub{font-size:13px;color:var(--m)}
+
+.prog{margin:16px 0 22px}
+.prog-t{background:#1a1a2c;border-radius:99px;height:3px;overflow:hidden}
+.prog-f{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .4s}
+.prog-l{font-size:10px;color:var(--m);text-align:right;margin-top:4px;font-family:'Unbounded',sans-serif}
+
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:22px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex-shrink:0;padding:7px 13px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--m);font-family:'Onest',sans-serif;font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.nb:hover{border-color:var(--a);color:var(--t)}
+.nb.act{background:var(--a);border-color:var(--a);color:#000}
+.nb.done{border-color:var(--a3);color:var(--a3)}
+
+.sec{display:none}
+.sec.on{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.ct{font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:2px;color:var(--a);text-transform:uppercase;margin-bottom:12px}
+p{font-size:14px;line-height:1.75;color:#c0c0de;margin-bottom:10px}
+p:last-child{margin-bottom:0}
+.hl{color:var(--a);font-weight:600}
+.hl2{color:var(--a2);font-weight:600}
+.hl3{color:var(--a3);font-weight:600}
+.hl4{color:#c084fc;font-weight:600}
+
+.tw{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#0a0a14;padding:8px 11px;text-align:left;font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:1px;color:var(--m);border-bottom:1px solid var(--border)}
+td{padding:9px 11px;border-bottom:1px solid #111122;line-height:1.5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(251,191,36,.04)}
+
+/* SCALE */
+.sc{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:12px 0}
+.sb{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sn{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:8px;font-weight:700;flex-shrink:0}
+.sn-t{background:var(--a);color:#000}
+.sn-n{background:#1a1a2e;border:1px solid var(--border);color:var(--t)}
+.sn-a{background:#1e160a;border:1px solid var(--a);color:var(--a)}
+.sl{font-size:9px;color:var(--m);font-family:'Unbounded',sans-serif}
+.sa{color:#333355;font-size:11px;margin-bottom:12px}
+
+/* COMPARE */
+.cmp{margin:12px 0}
+.cr{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:1px;margin-bottom:1px}
+.ce{background:var(--card);border:1px solid var(--border);padding:9px 10px;font-size:12px}
+.ce.hd{background:#0a0a14;font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:1px;color:var(--m)}
+
+/* TONALITY GRID */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.tc{background:#0a0a14;border:1px solid var(--border);border-radius:10px;padding:12px;transition:border-color .2s;cursor:default}
+.tc:hover{border-color:var(--a)}
+.tc-name{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;margin-bottom:4px}
+.tc-signs{font-size:11px;color:var(--m);margin-bottom:4px}
+.tc-notes{font-size:10px;color:#444466;line-height:1.5}
+
+/* CIRCLE */
+.circle-wrap{text-align:center;margin:14px 0}
+
+/* CHORD GRID */
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.cc{background:#0a0a14;border:1px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;transition:border-color .2s}
+.cc:hover{border-color:var(--a)}
+.cd{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--m);margin-bottom:5px}
+.cn{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;margin-bottom:5px}
+.cv{font-size:11px;color:#555577}
+
+/* QUIZ */
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.qn{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--m);margin-bottom:8px}
+.qq{font-size:15px;font-weight:500;margin-bottom:16px;line-height:1.6}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ob{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#0a0a14;color:#c0c0de;font-family:'Onest',sans-serif;font-size:13px;cursor:pointer;text-align:left;transition:all .18s}
+.ob:hover:not(:disabled){border-color:var(--a);background:rgba(251,191,36,.08)}
+.ob.ok{border-color:var(--a3)!important;background:rgba(52,211,153,.1)!important;color:var(--a3)!important}
+.ob.err{border-color:#f472b6!important;background:rgba(244,114,182,.1)!important;color:#f472b6!important}
+.ob:disabled{cursor:default}
+.qf{font-size:13px;font-weight:500;min-height:18px}
+.qf.ok{color:var(--a3)}
+.qf.err{color:#f472b6}
+.res{background:var(--card);border:1px solid var(--a3);border-radius:14px;padding:30px 20px;text-align:center;margin-bottom:14px}
+
+.btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.btn{padding:11px 22px;border-radius:99px;border:none;font-family:'Onest',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.bp{background:var(--a);color:#000}
+.bp:hover{background:#f59e0b}
+.bs{background:transparent;border:1px solid var(--border);color:var(--m)}
+.bs:hover{border-color:var(--a);color:var(--t)}
+
+@media(max-width:480px){
+  .qo{grid-template-columns:1fr}
+  .cg{grid-template-columns:1fr 1fr}
+  .cr{grid-template-columns:55px 1fr 1fr 1fr;font-size:11px}
+  .tg{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="tag">Артём · Курс · Часть 3</div>
+  <div class="ttl">МАЖОР</div>
+  <div class="sub">Три вида · Все тональности · Главные трезвучия</div>
+  <div class="prog">
+    <div class="prog-t"><div class="prog-f" id="pf" style="width:12%"></div></div>
+    <div class="prog-l" id="pl">Глава 1 из 8</div>
+  </div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<!-- ===== SEC 0: НАТУРАЛЬНЫЙ МАЖОР ===== -->
+<div class="sec on" id="s0">
+  <div class="card">
+    <div class="ct">Натуральный мажор — основа</div>
+    <p>Мажор звучит <span class="hl">светло и устойчиво</span>. Формула: <span class="hl">Т Т П Т Т Т П</span></p>
+    <p>До мажор — эталон. Все белые клавиши от До до До. Никаких знаков альтерации.</p>
+    <div class="sc" id="sc-do-maj"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Три вида мажора</div>
+    <p>Как и минор, мажор существует в трёх видах. Натуральный — базовый. Остальные два меняют <span class="hl2">VI и VII</span> ступени.</p>
+    <div class="cmp">
+      <div class="cr">
+        <div class="ce hd">Вид</div>
+        <div class="ce hd">V-я</div>
+        <div class="ce hd">VI-я</div>
+        <div class="ce hd">VII-я</div>
+      </div>
+      <div class="cr">
+        <div class="ce hd">Натур.</div>
+        <div class="ce">Соль</div>
+        <div class="ce">Ля</div>
+        <div class="ce">Си</div>
+      </div>
+      <div class="cr">
+        <div class="ce hd">Гарм.</div>
+        <div class="ce">Соль</div>
+        <div class="ce" style="color:var(--a);font-weight:600">Ля♭ ↓</div>
+        <div class="ce">Си</div>
+      </div>
+      <div class="cr">
+        <div class="ce hd">Мел. ↓</div>
+        <div class="ce">Соль</div>
+        <div class="ce" style="color:var(--a);font-weight:600">Ля♭ ↓</div>
+        <div class="ce" style="color:var(--a);font-weight:600">Си♭ ↓</div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--m);margin-top:4px">Пример для До мажора. Выделено — изменённые ступени.</p>
+  </div>
+  <div class="btns"><button class="btn bp" onclick="go(1)">Следующая →</button></div>
+</div>
+
+<!-- ===== SEC 1: ГАРМОНИЧЕСКИЙ МАЖОР ===== -->
+<div class="sec" id="s1">
+  <div class="card">
+    <div class="ct">Гармонический мажор</div>
+    <p>Берём натуральный мажор и <span class="hl">понижаем VI ступень на полутон</span>.</p>
+    <p>Зачем? Появляется тот же «тёмный» оттенок что в миноре — <span class="hl2">увеличенная секунда</span> между VI и VII ступенями. Мажор с минорным привкусом.</p>
+  </div>
+  <div class="card">
+    <div class="ct">До гармонический мажор</div>
+    <div class="sc" id="sc-do-harm"></div>
+    <p style="font-size:12px;margin-top:4px"><span class="hl">Ля♭</span> — пониженная VI. В натуральном было Ля. Между Ля♭ и Си — увеличенная секунда.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Где встречается</div>
+    <p>Гармонический мажор часто используется в <span class="hl2">классической музыке</span> — Бах, Моцарт, Шопен. Создаёт особую «торжественную» напряжённость при сохранении мажорного характера.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(0)">← Назад</button>
+    <button class="btn bp" onclick="go(2)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 2: МЕЛОДИЧЕСКИЙ МАЖОР ===== -->
+<div class="sec" id="s2">
+  <div class="card">
+    <div class="ct">Мелодический мажор</div>
+    <p>Натуральный мажор + <span class="hl">понижены VI и VII</span> ступени при движении <span class="hl2">вниз</span>.</p>
+    <p>В отличие от мелодического минора — в мажоре изменения работают именно на спуске. Вверх — натуральный мажор, вниз — пониженные VI и VII.</p>
+  </div>
+  <div class="card">
+    <div class="ct">До мелодический мажор — вниз</div>
+    <div class="sc" id="sc-do-mel"></div>
+    <p style="font-size:12px;margin-top:4px">
+      <span class="hl">Си♭</span> — VII понижена &nbsp;·&nbsp; <span class="hl">Ля♭</span> — VI понижена
+    </p>
+  </div>
+  <div class="card">
+    <div class="ct">Три вида — итог</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Вид</th><th>Изменения</th><th>Характер</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">Натуральный</span></td><td>—</td><td>Светлый, устойчивый</td></tr>
+          <tr><td><span class="hl2">Гармонический</span></td><td>↓VI</td><td>Торжественный, «тёмный» привкус</td></tr>
+          <tr><td><span class="hl3">Мелодический</span></td><td>↓VI и ↓VII вниз</td><td>Плавный спуск</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(1)">← Назад</button>
+    <button class="btn bp" onclick="go(3)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 3: ДИЕЗНЫЕ ТОНАЛЬНОСТИ ===== -->
+<div class="sec" id="s3">
+  <div class="card">
+    <div class="ct">Диезные тональности</div>
+    <p>Когда строишь гамму не от До — часть нот надо повышать. Каждый добавленный <span class="hl">диез ♯</span> — новая тональность по часовой стрелке квинтового круга.</p>
+    <p>Правило: диезы добавляются в строгом порядке — <span class="hl2">Фа До Соль Ре Ля Ми Си</span>. Запомни как мантру.</p>
+    <div class="tg" id="tg-diez"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Как быстро найти тонику диезной тональности</div>
+    <p>Тоника диезной тональности — это <span class="hl">нота на полутон выше последнего диеза</span>.</p>
+    <p>Например: 2 диеза — Фа♯ и До♯. Последний диез — До♯. Полутон выше — <span class="hl2">Ре</span>. Значит тональность — Ре мажор. Работает всегда.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(2)">← Назад</button>
+    <button class="btn bp" onclick="go(4)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 4: БЕМОЛЬНЫЕ ТОНАЛЬНОСТИ ===== -->
+<div class="sec" id="s4">
+  <div class="card">
+    <div class="ct">Бемольные тональности</div>
+    <p>Против часовой стрелки — добавляются <span class="hl2">бемоли ♭</span>. Порядок бемолей обратный порядку диезов: <span class="hl2">Си Ми Ля Ре Соль До Фа</span>.</p>
+    <div class="tg" id="tg-bemol"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Как быстро найти тонику бемольной тональности</div>
+    <p>Тоника — это <span class="hl">предпоследний бемоль</span>.</p>
+    <p>Например: 3 бемоля — Си♭, Ми♭, Ля♭. Предпоследний — <span class="hl2">Ми♭</span>. Значит тональность — Ми♭ мажор.</p>
+    <p>Исключение: Фа мажор — 1 бемоль, предпоследнего нет. Просто запомни: <span class="hl">1 бемоль = Фа мажор</span>.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(3)">← Назад</button>
+    <button class="btn bp" onclick="go(5)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 5: КВИНТОВЫЙ КРУГ ===== -->
+<div class="sec" id="s5">
+  <div class="card">
+    <div class="ct">Квинтовый круг — полная картина</div>
+    <p>Все тональности связаны через <span class="hl">квинтовый круг</span>. Соседние тональности отличаются ровно на один знак.</p>
+    <div class="circle-wrap">
+      <svg viewBox="0 0 300 300" width="260" height="260" style="display:inline-block">
+        <circle cx="150" cy="150" r="128" fill="none" stroke="#1e1e2e" stroke-width="1.5"/>
+        <circle cx="150" cy="150" r="85" fill="none" stroke="#1e1e2e" stroke-width="1.5"/>
+        <circle cx="150" cy="150" r="50" fill="none" stroke="#1e1e2e" stroke-width="1"/>
+        <text x="150" y="146" text-anchor="middle" fill="#fbbf24" font-family="Unbounded,sans-serif" font-size="7">КВИНТОВЫЙ</text>
+        <text x="150" y="157" text-anchor="middle" fill="#fbbf24" font-family="Unbounded,sans-serif" font-size="7">КРУГ</text>
+        <g id="ck-maj" font-family="Unbounded,sans-serif" font-size="10"></g>
+        <g id="ck-min" font-family="Onest,sans-serif" font-size="8.5" fill="#555577"></g>
+        <g id="ck-signs" font-family="Onest,sans-serif" font-size="8" fill="#333355"></g>
+      </svg>
+    </div>
+    <p style="font-size:13px">Внешнее кольцо — <span class="hl">мажоры</span>. Среднее — <span class="hl4">параллельные миноры</span>. Внутри — количество знаков.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Параллельные тональности</div>
+    <p>Каждому мажору соответствует <span class="hl">параллельный минор</span> с теми же ключевыми знаками. Тоника минора на <span class="hl2">малую терцию ниже</span> (3 полутона) тоники мажора.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Мажор</th><th>Параллельный минор</th><th>Знаки</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">До</span></td><td>ля</td><td>0</td></tr>
+          <tr><td><span class="hl">Соль</span></td><td>ми</td><td>1♯</td></tr>
+          <tr><td><span class="hl">Ре</span></td><td>си</td><td>2♯</td></tr>
+          <tr><td><span class="hl">Ля</span></td><td>фа♯</td><td>3♯</td></tr>
+          <tr><td><span class="hl">Ми</span></td><td>до♯</td><td>4♯</td></tr>
+          <tr><td><span class="hl2">Фа</span></td><td>ре</td><td>1♭</td></tr>
+          <tr><td><span class="hl2">Си♭</span></td><td>соль</td><td>2♭</td></tr>
+          <tr><td><span class="hl2">Ми♭</span></td><td>до</td><td>3♭</td></tr>
+          <tr><td><span class="hl2">Ля♭</span></td><td>фа</td><td>4♭</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(4)">← Назад</button>
+    <button class="btn bp" onclick="go(6)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 6: ТРЕЗВУЧИЯ В МАЖОРЕ ===== -->
+<div class="sec" id="s6">
+  <div class="card">
+    <div class="ct">Главные трезвучия мажора</div>
+    <p>В мажоре I, IV, V строятся так же как и в миноре — на тех же ступенях. Но тип трезвучий другой.</p>
+    <div class="cg">
+      <div class="cc" style="border-color:#fbbf2433">
+        <div class="cd">I — Тоника</div>
+        <div class="cn" style="color:var(--a)">До мажор</div>
+        <div class="cv">До – Ми – Соль</div>
+      </div>
+      <div class="cc" style="border-color:#34d39933">
+        <div class="cd">IV — Субдомин.</div>
+        <div class="cn" style="color:var(--a3)">Фа мажор</div>
+        <div class="cv">Фа – Ля – До</div>
+      </div>
+      <div class="cc" style="border-color:#f9731633">
+        <div class="cd">V — Доминанта</div>
+        <div class="cn" style="color:var(--a2)">Соль мажор</div>
+        <div class="cv">Соль – Си – Ре</div>
+      </div>
+    </div>
+    <p>В натуральном мажоре все три главных трезвучия — <span class="hl">мажорные</span>. В этом принципиальное отличие от минора.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Все 7 трезвучий До мажора</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Ступень</th><th>Трезвучие</th><th>Ноты</th><th>Тип</th></tr></thead>
+        <tbody>
+          <tr><td>I</td><td><span class="hl">До М</span></td><td style="font-size:11px">До–Ми–Соль</td><td style="font-size:11px;color:#8080b0">мажор</td></tr>
+          <tr><td>II°</td><td><span style="color:#c084fc;font-weight:600">Ре ум</span></td><td style="font-size:11px">Ре–Фа–Ля</td><td style="font-size:11px;color:#8080b0">уменьш.</td></tr>
+          <tr><td>III</td><td><span class="hl3">Ми м</span></td><td style="font-size:11px">Ми–Соль–Си</td><td style="font-size:11px;color:#8080b0">минор</td></tr>
+          <tr><td>IV</td><td><span class="hl">Фа М</span></td><td style="font-size:11px">Фа–Ля–До</td><td style="font-size:11px;color:#8080b0">мажор</td></tr>
+          <tr><td>V</td><td><span class="hl">Соль М</span></td><td style="font-size:11px">Соль–Си–Ре</td><td style="font-size:11px;color:#8080b0">мажор</td></tr>
+          <tr><td>VI</td><td><span class="hl3">Ля м</span></td><td style="font-size:11px">Ля–До–Ми</td><td style="font-size:11px;color:#8080b0">минор</td></tr>
+          <tr><td>VII°</td><td><span style="color:#c084fc;font-weight:600">Си ум</span></td><td style="font-size:11px">Си–Ре–Фа</td><td style="font-size:11px;color:#8080b0">уменьш.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px;margin-top:4px">Закономерность: в мажоре I, IV, V — <span class="hl">мажор</span>; II, III, VI — <span class="hl3">минор</span>; VII — <span class="hl4">уменьш.</span></p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(5)">← Назад</button>
+    <button class="btn bp" onclick="go(7)">Квиз →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 7: КВИЗ ===== -->
+<div class="sec" id="s7">
+  <div class="card" style="border-color:#fbbf2433;margin-bottom:14px">
+    <div class="ct">Квиз — 10 вопросов</div>
+    <p>Мажор, тональности, трезвучия. Проверь что осело.</p>
+  </div>
+  <div id="qz"></div>
+  <div class="btns"><button class="btn bs" onclick="go(6)">← Назад</button></div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+const CHS = ['Натур. мажор','Гармонич.','Мелодич.','Диезные','Бемольные','Кв. круг','Трезвучия','Квиз'];
+let cur = 0;
+const visited = new Set([0]);
+
+function buildNav() {
+  document.getElementById('nav').innerHTML = CHS.map((c,i) =>
+    `<button class="nb${cur===i?' act':visited.has(i)&&cur!==i?' done':''}" onclick="go(${i})">${i+1}. ${c}</button>`
+  ).join('');
+}
+
+function go(i) {
+  document.getElementById('s'+cur).classList.remove('on');
+  document.getElementById('s'+i).classList.add('on');
+  cur = i; visited.add(i);
+  buildNav();
+  const pct = Math.round(visited.size / CHS.length * 100);
+  document.getElementById('pf').style.width = pct + '%';
+  document.getElementById('pl').textContent = `Глава ${i+1} из ${CHS.length}`;
+  document.getElementById('s'+i).scrollIntoView({behavior:'smooth', block:'start'});
+  if (i === 7) initQuiz();
+}
+
+buildNav();
+
+// ── SCALES ─────────────────────────────────────────────────────────────────
+function makeScale(id, notes, alts) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = notes.map((n, i) => {
+    const isTonic = i === 0 || i === notes.length - 1;
+    const isAlt = alts && alts.includes(i);
+    const cls = isTonic ? 'sn-t' : isAlt ? 'sn-a' : 'sn-n';
+    return `<div class="sb"><div class="sn ${cls}">${n}</div><div class="sl">${i+1}</div></div>${i < notes.length-1 ? '<div class="sa">›</div>' : ''}`;
+  }).join('');
+}
+
+makeScale('sc-do-maj',  ['До','Ре','Ми','Фа','Соль','Ля','Си','До'], []);
+makeScale('sc-do-harm', ['До','Ре','Ми','Фа','Соль','Ля♭','Си','До'], [5]);
+makeScale('sc-do-mel',  ['До','Си♭','Ля♭','Соль','Фа','Ми','Ре','До'], [0,1]);
+
+// ── TONALITY GRIDS ─────────────────────────────────────────────────────────
+const DIEZ = [
+  { name:'Соль мажор', signs:'1♯ (Фа♯)', notes:'Соль Ля Си До Ре Ми Фа♯' },
+  { name:'Ре мажор',   signs:'2♯ (Фа♯ До♯)', notes:'Ре Ми Фа♯ Соль Ля Си До♯' },
+  { name:'Ля мажор',   signs:'3♯', notes:'Ля Си До♯ Ре Ми Фа♯ Соль♯' },
+  { name:'Ми мажор',   signs:'4♯', notes:'Ми Фа♯ Соль♯ Ля Си До♯ Ре♯' },
+  { name:'Си мажор',   signs:'5♯', notes:'Си До♯ Ре♯ Ми Фа♯ Соль♯ Ля♯' },
+];
+const BEMOL = [
+  { name:'Фа мажор',   signs:'1♭ (Си♭)', notes:'Фа Соль Ля Си♭ До Ре Ми' },
+  { name:'Си♭ мажор',  signs:'2♭ (Си♭ Ми♭)', notes:'Си♭ До Ре Ми♭ Фа Соль Ля' },
+  { name:'Ми♭ мажор',  signs:'3♭', notes:'Ми♭ Фа Соль Ля♭ Си♭ До Ре' },
+  { name:'Ля♭ мажор',  signs:'4♭', notes:'Ля♭ Си♭ До Ре♭ Ми♭ Фа Соль' },
+  { name:'Ре♭ мажор',  signs:'5♭', notes:'Ре♭ Ми♭ Фа Соль♭ Ля♭ Си♭ До' },
+];
+
+function buildTGrid(id, data) {
+  document.getElementById(id).innerHTML = data.map(t =>
+    `<div class="tc">
+      <div class="tc-name" style="color:var(--a)">${t.name}</div>
+      <div class="tc-signs">${t.signs}</div>
+      <div class="tc-notes">${t.notes}</div>
+    </div>`
+  ).join('');
+}
+buildTGrid('tg-diez', DIEZ);
+buildTGrid('tg-bemol', BEMOL);
+
+// ── CIRCLE ─────────────────────────────────────────────────────────────────
+const MAJ = ['До','Соль','Ре','Ля','Ми','Си','Фа♯','До♯','Ля♭','Ми♭','Си♭','Фа'];
+const MIN = ['ля','ми','си','фа♯','до♯','соль♯','ре♯','ля♯','фа','до','соль','ре'];
+const SIGNS = ['0','1♯','2♯','3♯','4♯','5♯','6♯','7♯','4♭','3♭','2♭','1♭'];
+
+const gm = document.getElementById('ck-maj');
+const gn = document.getElementById('ck-min');
+const gs = document.getElementById('ck-signs');
+
+MAJ.forEach((k,i) => {
+  const a = (i*30-90)*Math.PI/180;
+  const x  = 150+108*Math.cos(a), y  = 150+108*Math.sin(a);
+  const xn = 150+68*Math.cos(a),  yn = 150+68*Math.sin(a);
+  const xs = 150+37*Math.cos(a),  ys = 150+37*Math.sin(a);
+  gm.innerHTML += `<text x="${x}" y="${y+3}" text-anchor="middle" fill="${i===0?'#fbbf24':'#e2e2ee'}">${k}</text>`;
+  gn.innerHTML += `<text x="${xn}" y="${yn+3}" text-anchor="middle">${MIN[i]}</text>`;
+  gs.innerHTML += `<text x="${xs}" y="${ys+3}" text-anchor="middle">${SIGNS[i]}</text>`;
+});
+
+// ── QUIZ ───────────────────────────────────────────────────────────────────
+const QS = [
+  {q:'Формула натурального мажора?', opts:['Т П Т Т П Т Т','Т Т П Т Т Т П','П Т Т П Т Т Т','Т Т Т П Т Т П'], ans:'Т Т П Т Т Т П'},
+  {q:'Гармонический мажор отличается от натурального...', opts:['↑VII ступень','↓VI ступень','↓VII ступень','↑VI ступень'], ans:'↓VI ступень'},
+  {q:'Сколько диезов в Ре мажоре?', opts:['1','2','3','4'], ans:'2'},
+  {q:'Какой знак в Фа мажоре?', opts:['Фа♯','Си♭','Ми♭','До♯'], ans:'Си♭'},
+  {q:'Параллельный минор к До мажору?', opts:['Ре минор','Ля минор','Ми минор','Соль минор'], ans:'Ля минор'},
+  {q:'Тонику диезной тональности найти как?', opts:['Первый диез','Нота на полутон выше последнего диеза','Предпоследний диез','Нота на тон ниже первого диеза'], ans:'Нота на полутон выше последнего диеза'},
+  {q:'Какие трезвучия на I IV V в натуральном мажоре?', opts:['Все минорные','Все мажорные','I минор, IV V мажор','I IV мажор, V минор'], ans:'Все мажорные'},
+  {q:'Трезвучие на II ступени мажора — это...', opts:['Мажорное','Минорное','Уменьшенное','Увеличенное'], ans:'Уменьшенное'},
+  {q:'Сколько бемолей в Ми♭ мажоре?', opts:['2','3','4','5'], ans:'3'},
+  {q:'Порядок диезов в ключевых знаках?', opts:['До Ре Ми Фа Соль Ля Си','Фа До Соль Ре Ля Ми Си','Си Ми Ля Ре Соль До Фа','Соль Ре Ля Ми Си Фа До'], ans:'Фа До Соль Ре Ля Ми Си'},
+];
+
+let qi=0, sc=0, quizDone=false;
+
+function initQuiz() { qi=0; sc=0; quizDone=false; renderQ(); }
+
+function renderQ() {
+  const el = document.getElementById('qz');
+  if (!el) return;
+  if (quizDone) {
+    const pct = sc/QS.length;
+    const e = pct>=0.9?'🔥':pct>=0.7?'⚡':pct>=0.5?'🎵':'📚';
+    const c = pct>=0.9?'Реально знаешь.':pct>=0.7?'Хорошо, повтори пробелы.':pct>=0.5?'Средне — перечитай главы.':'Вернись к теории.';
+    el.innerHTML = `<div class="res">
+      <div style="font-size:48px;margin-bottom:12px">${e}</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;margin-bottom:8px">${sc} / ${QS.length}</div>
+      <div style="font-size:13px;color:var(--m);margin-bottom:18px">${c}</div>
+      <button class="btn bp" onclick="initQuiz()">Ещё раз</button>
+    </div>`;
+    return;
+  }
+  const q = QS[qi];
+  el.innerHTML = `<div class="qcard">
+    <div class="qn">Вопрос ${qi+1} / ${QS.length}</div>
+    <div class="qq">${q.q}</div>
+    <div class="qo">${q.opts.map(o=>`<button class="ob" onclick="pick(this,'${o.replace(/'/g,"\\'")}','${q.ans.replace(/'/g,"\\'")}' )">${o}</button>`).join('')}</div>
+    <div class="qf" id="qf"></div>
+  </div>`;
+}
+
+function pick(btn, chosen, ans) {
+  btn.closest('.qo').querySelectorAll('.ob').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === ans) b.classList.add('ok');
+  });
+  const fb = document.getElementById('qf');
+  if (chosen === ans) {
+    btn.classList.add('ok'); sc++;
+    fb.textContent = '✓ Правильно'; fb.className = 'qf ok';
+  } else {
+    btn.classList.add('err');
+    fb.textContent = '✗ Правильно: ' + ans; fb.className = 'qf err';
+  }
+  setTimeout(() => { qi++; if (qi >= QS.length) quizDone = true; renderQ(); }, 1200);
+}
+</script>
+</body>
+</html>

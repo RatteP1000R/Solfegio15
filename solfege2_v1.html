@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сольфеджио — Часть 2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Onest:wght@300;400;500&display=swap');
+
+:root {
+  --bg:#08080e; --card:#0f0f1a; --border:#1e1e2e;
+  --a:#c084fc; --a2:#f472b6; --a3:#34d399;
+  --t:#e2e2ee; --m:#555577;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font-family:'Onest',sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+
+.hdr{padding:30px 0 18px}
+.tag{font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:4px;color:var(--m);text-transform:uppercase;margin-bottom:8px}
+.ttl{font-family:'Unbounded',sans-serif;font-size:clamp(28px,7vw,50px);font-weight:900;line-height:1;background:linear-gradient(120deg,#fff 20%,var(--a) 60%,var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.sub{font-size:13px;color:var(--m)}
+
+.prog{margin:16px 0 22px}
+.prog-t{background:#1a1a2c;border-radius:99px;height:3px;overflow:hidden}
+.prog-f{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .4s}
+.prog-l{font-size:10px;color:var(--m);text-align:right;margin-top:4px;font-family:'Unbounded',sans-serif}
+
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:22px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex-shrink:0;padding:7px 13px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--m);font-family:'Onest',sans-serif;font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.nb:hover{border-color:var(--a);color:var(--t)}
+.nb.act{background:var(--a);border-color:var(--a);color:#fff}
+.nb.done{border-color:var(--a3);color:var(--a3)}
+
+.sec{display:none}
+.sec.on{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.ct{font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:2px;color:var(--a);text-transform:uppercase;margin-bottom:12px}
+p{font-size:14px;line-height:1.75;color:#c0c0de;margin-bottom:10px}
+p:last-child{margin-bottom:0}
+.hl{color:var(--a);font-weight:600}
+.hl2{color:var(--a2);font-weight:600}
+.hl3{color:var(--a3);font-weight:600}
+.hl4{color:#fbbf24;font-weight:600}
+
+.tw{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#0a0a14;padding:8px 11px;text-align:left;font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:1px;color:var(--m);border-bottom:1px solid var(--border)}
+td{padding:9px 11px;border-bottom:1px solid #111122;line-height:1.5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(192,132,252,.04)}
+
+/* SCALE */
+.sc{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:12px 0}
+.sb{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sn{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:8px;font-weight:700;flex-shrink:0}
+.sn-t{background:var(--a);color:#fff}
+.sn-n{background:#1a1a2e;border:1px solid var(--border);color:var(--t)}
+.sn-a{background:#1e0a2e;border:1px solid var(--a);color:var(--a)}
+.sl{font-size:9px;color:var(--m);font-family:'Unbounded',sans-serif}
+.sa{color:#333355;font-size:11px;margin-bottom:12px}
+
+/* CHORD GRID */
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.cc{background:#0a0a14;border:1px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;transition:border-color .2s}
+.cc:hover{border-color:var(--a)}
+.cd{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--m);margin-bottom:5px}
+.cn{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;margin-bottom:5px}
+.cv{font-size:11px;color:#555577}
+.ck{font-size:10px;margin-top:4px}
+
+/* COMPARE */
+.cmp{margin:12px 0}
+.cr{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:1px;margin-bottom:1px}
+.ce{background:var(--card);border:1px solid var(--border);padding:9px 10px;font-size:12px}
+.ce.hd{background:#0a0a14;font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:1px;color:var(--m)}
+
+/* QUIZ */
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.qn{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--m);margin-bottom:8px}
+.qq{font-size:15px;font-weight:500;margin-bottom:16px;line-height:1.6}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ob{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#0a0a14;color:#c0c0de;font-family:'Onest',sans-serif;font-size:13px;cursor:pointer;text-align:left;transition:all .18s}
+.ob:hover:not(:disabled){border-color:var(--a);background:rgba(192,132,252,.08)}
+.ob.ok{border-color:var(--a3)!important;background:rgba(52,211,153,.1)!important;color:var(--a3)!important}
+.ob.err{border-color:var(--a2)!important;background:rgba(244,114,182,.1)!important;color:var(--a2)!important}
+.ob:disabled{cursor:default}
+.qf{font-size:13px;font-weight:500;min-height:18px}
+.qf.ok{color:var(--a3)}
+.qf.err{color:var(--a2)}
+.res{background:var(--card);border:1px solid var(--a3);border-radius:14px;padding:30px 20px;text-align:center;margin-bottom:14px}
+
+.btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.btn{padding:11px 22px;border-radius:99px;border:none;font-family:'Onest',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.bp{background:var(--a);color:#fff}
+.bp:hover{background:#a855f7}
+.bs{background:transparent;border:1px solid var(--border);color:var(--m)}
+.bs:hover{border-color:var(--a);color:var(--t)}
+
+@media(max-width:480px){
+  .qo{grid-template-columns:1fr}
+  .cg{grid-template-columns:1fr 1fr}
+  .cr{grid-template-columns:55px 1fr 1fr 1fr;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="tag">Артём · Курс · Часть 2</div>
+  <div class="ttl">МИНОР</div>
+  <div class="sub">Три вида · Ступени лада · Главные трезвучия</div>
+  <div class="prog">
+    <div class="prog-t"><div class="prog-f" id="pf" style="width:14%"></div></div>
+    <div class="prog-l" id="pl">Глава 1 из 7</div>
+  </div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<!-- ===== SEC 0: ТРИ ВИДА ===== -->
+<div class="sec on" id="s0">
+  <div class="card">
+    <div class="ct">Зачем три вида?</div>
+    <p>Натуральный минор — базовый. Но тяготение в тонику слабее чем в мажоре. Чтобы исправить это — создали варианты с изменёнными ступенями.</p>
+    <p>Все три строятся от одной тоники. Меняются только <span class="hl">6-я и 7-я</span> ступени.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Сравнение — Соль минор</div>
+    <div class="cmp">
+      <div class="cr">
+        <div class="ce hd">Вид</div>
+        <div class="ce hd">5-я</div>
+        <div class="ce hd">6-я</div>
+        <div class="ce hd">7-я</div>
+      </div>
+      <div class="cr">
+        <div class="ce hd">Натур.</div>
+        <div class="ce">Ре</div>
+        <div class="ce">Ми♭</div>
+        <div class="ce">Фа</div>
+      </div>
+      <div class="cr">
+        <div class="ce hd">Гарм.</div>
+        <div class="ce">Ре</div>
+        <div class="ce">Ми♭</div>
+        <div class="ce" style="color:var(--a);font-weight:600">Фа♯ ↑</div>
+      </div>
+      <div class="cr">
+        <div class="ce hd">Мел. ↑</div>
+        <div class="ce">Ре</div>
+        <div class="ce" style="color:var(--a);font-weight:600">Ми♮ ↑</div>
+        <div class="ce" style="color:var(--a);font-weight:600">Фа♯ ↑</div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--m);margin-top:4px">Выделено — изменённые ступени относительно натурального.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Натуральный минор — основа</div>
+    <p>Формула: <span class="hl">Т П Т Т П Т Т</span></p>
+    <div class="sc" id="sc-nat"></div>
+    <p>Ля натуральный минор — все белые клавиши от Ля до Ля. Никаких знаков.</p>
+  </div>
+  <div class="btns"><button class="btn bp" onclick="go(1)">Следующая →</button></div>
+</div>
+
+<!-- ===== SEC 1: ГАРМОНИЧЕСКИЙ ===== -->
+<div class="sec" id="s1">
+  <div class="card">
+    <div class="ct">Гармонический минор</div>
+    <p>Берём натуральный и <span class="hl">повышаем 7-ю ступень на полутон</span>. Одно изменение — но кардинально меняет характер.</p>
+    <p>Между 7-й и тоникой появляется полутон — <span class="hl2">сильнейшее тяготение вверх</span>. Именно поэтому V трезвучие в гармоническом миноре становится мажорным.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Соль гармонический минор</div>
+    <div class="sc" id="sc-harm"></div>
+    <p style="font-size:12px;margin-top:4px"><span class="hl">Фа♯</span> — повышенная 7-я. В натуральном было Фа.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Характерный интервал</div>
+    <p>Между 6-й и 7-й ступенями образуется <span class="hl2">увеличенная секунда</span> — 3 полутона вместо обычных 2.</p>
+    <p>Соль гарм.: <span class="hl2">Ми♭ → Фа♯</span> — три полутона. Это тот «восточный», напряжённый звук. Легко узнаётся на слух.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(0)">← Назад</button>
+    <button class="btn bp" onclick="go(2)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 2: МЕЛОДИЧЕСКИЙ ===== -->
+<div class="sec" id="s2">
+  <div class="card">
+    <div class="ct">Мелодический минор</div>
+    <p>В гармоническом увеличенная секунда (Ми♭→Фа♯) <span class="hl2">неудобна для пения</span> — сложно точно попасть. Мелодический решает это.</p>
+    <p><span class="hl">Вверх:</span> повышаем и 6-ю, и 7-ю — мелодия идёт плавно.</p>
+    <p><span class="hl2">Вниз:</span> возвращаемся к натуральному — все знаки отменяются.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Соль мелодический — вверх</div>
+    <div class="sc" id="sc-mel"></div>
+    <p style="font-size:12px;margin-top:4px">
+      <span class="hl">Ми♮</span> — 6-я повышена &nbsp;·&nbsp; <span class="hl">Фа♯</span> — 7-я повышена
+    </p>
+  </div>
+  <div class="card">
+    <div class="ct">Вниз — как натуральный</div>
+    <div class="sc" id="sc-mel-down"></div>
+    <p style="font-size:12px;color:var(--m);margin-top:4px">Все повышения снимаются при движении вниз.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Итого — три вида одной строкой</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Вид</th><th>Изменения</th><th>Характер</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">Натуральный</span></td><td>—</td><td>Тёмный, спокойный</td></tr>
+          <tr><td><span class="hl2">Гармонический</span></td><td>↑7-я</td><td>Напряжённый, «восточный»</td></tr>
+          <tr><td><span class="hl3">Мелодический</span></td><td>↑6-я и ↑7-я вверх</td><td>Певучий, плавный</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(1)">← Назад</button>
+    <button class="btn bp" onclick="go(3)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 3: СТУПЕНИ ===== -->
+<div class="sec" id="s3">
+  <div class="card">
+    <div class="ct">Ступени лада — имена и функции</div>
+    <p>Каждая из 7 ступеней несёт свою роль. Три главные — <span class="hl">T, S, D</span>.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>№</th><th>Название</th><th>Функция</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:700">I</td><td><span class="hl">Тоника (T)</span></td><td style="font-size:12px;color:#8080b0">Покой, главная опора</td></tr>
+          <tr><td style="font-weight:700">II</td><td>Нисходящий вводный</td><td style="font-size:12px;color:#8080b0">Тяготеет к I</td></tr>
+          <tr><td style="font-weight:700">III</td><td>Медианта</td><td style="font-size:12px;color:#8080b0">Связующая</td></tr>
+          <tr><td style="font-weight:700">IV</td><td><span class="hl3">Субдоминанта (S)</span></td><td style="font-size:12px;color:#8080b0">Напряжение, уход</td></tr>
+          <tr><td style="font-weight:700">V</td><td><span class="hl2">Доминанта (D)</span></td><td style="font-size:12px;color:#8080b0">Тяготение к тонике</td></tr>
+          <tr><td style="font-weight:700">VI</td><td>Субмедианта</td><td style="font-size:12px;color:#8080b0">Связующая</td></tr>
+          <tr><td style="font-weight:700">VII</td><td>Вводный тон</td><td style="font-size:12px;color:#8080b0">Сильное тяготение к I</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Т → S → D → Т</div>
+    <p>Главная цепочка в музыке — <span class="hl">каденция</span>. Основа 90% всей классической и поп-музыки.</p>
+    <p>
+      <span class="hl">Т</span> — покой &nbsp;→&nbsp;
+      <span class="hl3">S</span> — уход &nbsp;→&nbsp;
+      <span class="hl2">D</span> — напряжение &nbsp;→&nbsp;
+      <span class="hl">Т</span> — домой
+    </p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(2)">← Назад</button>
+    <button class="btn bp" onclick="go(4)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 4: ГЛАВНЫЕ ТРЕЗВУЧИЯ ===== -->
+<div class="sec" id="s4">
+  <div class="card">
+    <div class="ct">Главные трезвучия лада</div>
+    <p>«Главные» — потому что несут функции <span class="hl">T, S, D</span>. Строятся на <span class="hl2">I, IV и V</span> ступенях.</p>
+    <p>Их и просят сыграть на экзамене.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Натуральный vs гармонический минор</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Ступень</th><th>Натуральный</th><th>Гармонический</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:700">I (T)</td><td>минор</td><td>минор</td></tr>
+          <tr><td style="font-weight:700">IV (S)</td><td>минор</td><td>минор</td></tr>
+          <tr><td style="font-weight:700">V (D)</td><td><span class="hl3">минор</span> — слабая</td><td><span class="hl2">МАЖОР</span> — сильная</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Повышенная 7-я ступень делает V трезвучие мажорным — появляется <span class="hl">сильная доминанта</span>.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(3)">← Назад</button>
+    <button class="btn bp" onclick="go(5)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 5: СОЛЬ МИНОР ===== -->
+<div class="sec" id="s5">
+  <div class="card" style="border-color:#c084fc33">
+    <div class="ct">То самое задание из класса</div>
+    <p>«Сыграй Соль минор гармонический, потом главные трезвучия лада» — разбираем по шагам.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Соль натуральный минор</div>
+    <div class="sc" id="sc-sol-nat"></div>
+    <p style="font-size:12px;color:var(--m);margin-top:4px">Ключевые знаки: Си♭ и Ми♭</p>
+  </div>
+  <div class="card">
+    <div class="ct">Соль гармонический минор</div>
+    <div class="sc" id="sc-sol-harm"></div>
+    <p style="font-size:13px;margin-top:4px">
+      <span class="hl">Фа♯</span> — повышенная 7-я. Между Ми♭ и Фа♯ — <span class="hl2">увеличенная секунда</span>.
+    </p>
+  </div>
+  <div class="card">
+    <div class="ct">Главные трезвучия Соль минора</div>
+    <div class="cg">
+      <div class="cc" style="border-color:#c084fc33">
+        <div class="cd">I — Тоника</div>
+        <div class="cn" style="color:var(--a)">Соль минор</div>
+        <div class="cv">Соль – Си♭ – Ре</div>
+        <div class="ck" style="color:var(--m)">T</div>
+      </div>
+      <div class="cc" style="border-color:#34d39933">
+        <div class="cd">IV — Субдомин.</div>
+        <div class="cn" style="color:var(--a3)">До минор</div>
+        <div class="cv">До – Ми♭ – Соль</div>
+        <div class="ck" style="color:var(--m)">S</div>
+      </div>
+      <div class="cc" style="border-color:#f472b633">
+        <div class="cd">V — Доминанта</div>
+        <div class="cn" style="color:var(--a2)">Ре мажор</div>
+        <div class="cv">Ре – Фа♯ – Ля</div>
+        <div class="ck" style="color:var(--m)">D (гарм.)</div>
+      </div>
+    </div>
+    <p style="font-size:13px;margin-top:4px">
+      <span class="hl2">Ре мажор</span> — мажор потому что Фа♯ из гармонического минора. Без него было бы Ре минор.
+    </p>
+  </div>
+  <div class="card">
+    <div class="ct">Все 7 трезвучий лада (для понимания)</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Ступень</th><th>Трезвучие</th><th>Ноты</th><th>Тип</th></tr></thead>
+        <tbody>
+          <tr><td>I</td><td><span class="hl">Соль м</span></td><td style="font-size:11px">Соль–Си♭–Ре</td><td style="font-size:11px;color:#8080b0">минор</td></tr>
+          <tr><td>II°</td><td><span class="hl4">Ля ум</span></td><td style="font-size:11px">Ля–До–Ми♭</td><td style="font-size:11px;color:#8080b0">уменьш.</td></tr>
+          <tr><td>III</td><td><span class="hl3">Си♭ М</span></td><td style="font-size:11px">Си♭–Ре–Фа</td><td style="font-size:11px;color:#8080b0">мажор</td></tr>
+          <tr><td>IV</td><td><span class="hl">До м</span></td><td style="font-size:11px">До–Ми♭–Соль</td><td style="font-size:11px;color:#8080b0">минор</td></tr>
+          <tr><td>V</td><td><span class="hl2">Ре М</span></td><td style="font-size:11px">Ре–Фа♯–Ля</td><td style="font-size:11px;color:#8080b0">мажор (гарм.)</td></tr>
+          <tr><td>VI</td><td><span class="hl3">Ми♭ М</span></td><td style="font-size:11px">Ми♭–Соль–Си♭</td><td style="font-size:11px;color:#8080b0">мажор</td></tr>
+          <tr><td>VII°</td><td><span class="hl4">Фа♯ ум</span></td><td style="font-size:11px">Фа♯–Ля–До</td><td style="font-size:11px;color:#8080b0">уменьш.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(4)">← Назад</button>
+    <button class="btn bp" onclick="go(6)">Квиз →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 6: КВИЗ ===== -->
+<div class="sec" id="s6">
+  <div class="card" style="border-color:#c084fc33;margin-bottom:14px">
+    <div class="ct">Квиз — 10 вопросов</div>
+    <p>Всё что прошли во второй части. Проверь что осело.</p>
+  </div>
+  <div id="qz"></div>
+  <div class="btns"><button class="btn bs" onclick="go(5)">← Назад</button></div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+const CHS = ['Три вида','Гармонич.','Мелодич.','Ступени','Трезвучия','Соль м.','Квиз'];
+let cur = 0;
+const visited = new Set([0]);
+
+function buildNav() {
+  const nav = document.getElementById('nav');
+  nav.innerHTML = CHS.map((c,i) =>
+    `<button class="nb${cur===i?' act':visited.has(i)&&cur!==i?' done':''}" onclick="go(${i})">${i+1}. ${c}</button>`
+  ).join('');
+}
+
+function go(i) {
+  document.getElementById('s'+cur).classList.remove('on');
+  document.getElementById('s'+i).classList.add('on');
+  cur = i;
+  visited.add(i);
+  buildNav();
+  const pct = Math.round(visited.size / CHS.length * 100);
+  document.getElementById('pf').style.width = pct + '%';
+  document.getElementById('pl').textContent = `Глава ${i+1} из ${CHS.length}`;
+  document.getElementById('s'+i).scrollIntoView({behavior:'smooth', block:'start'});
+  if (i === 6) initQuiz();
+}
+
+buildNav();
+
+// ── SCALES ────────────────────────────────────────────────────────────────────
+function makeScale(id, notes, alts) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let html = '';
+  notes.forEach((n, i) => {
+    const isTonic = i === 0 || i === notes.length - 1;
+    const isAlt = alts && alts.includes(i);
+    const cls = isTonic ? 'sn-t' : isAlt ? 'sn-a' : 'sn-n';
+    html += `<div class="sb"><div class="sn ${cls}">${n}</div><div class="sl">${i+1}</div></div>`;
+    if (i < notes.length - 1) html += `<div class="sa">›</div>`;
+  });
+  el.innerHTML = html;
+}
+
+// Ля натуральный
+makeScale('sc-nat', ['Ля','Си','До','Ре','Ми','Фа','Соль','Ля'], []);
+// Соль гармонический
+makeScale('sc-harm', ['Соль','Ля','Си♭','До','Ре','Ми♭','Фа♯','Соль'], [6]);
+// Соль мелодический вверх
+makeScale('sc-mel', ['Соль','Ля','Си♭','До','Ре','Ми♮','Фа♯','Соль'], [5,6]);
+// Соль мелодический вниз = натуральный обратно
+makeScale('sc-mel-down', ['Соль','Фа','Ми♭','Ре','До','Си♭','Ля','Соль'], []);
+// Соль натуральный (для SEC 5)
+makeScale('sc-sol-nat', ['Соль','Ля','Си♭','До','Ре','Ми♭','Фа','Соль'], []);
+// Соль гармонический (для SEC 5)
+makeScale('sc-sol-harm', ['Соль','Ля','Си♭','До','Ре','Ми♭','Фа♯','Соль'], [6]);
+
+// ── QUIZ ──────────────────────────────────────────────────────────────────────
+const QS = [
+  {q:'Чем гармонический минор отличается от натурального?', opts:['Повышена 6-я ступень','Повышена 7-я ступень','Понижена 2-я ступень','Повышены 6-я и 7-я'], ans:'Повышена 7-я ступень'},
+  {q:'Главные трезвучия лада строятся на ступенях...', opts:['I IV V','II IV VI','I III V','III V VII'], ans:'I IV V'},
+  {q:'7-я ступень Соль натурального минора?', opts:['Фа','Фа♯','Соль','Ми♭'], ans:'Фа'},
+  {q:'7-я ступень Соль гармонического минора?', opts:['Фа','Фа♯','Соль♯','Ми'], ans:'Фа♯'},
+  {q:'V трезвучие в гармоническом миноре — это...', opts:['Минорное','Мажорное','Уменьшенное','Увеличенное'], ans:'Мажорное'},
+  {q:'IV ступень Соль минора — какое трезвучие?', opts:['Соль минор','Ре мажор','До минор','Фа мажор'], ans:'До минор'},
+  {q:'Мелодический минор вверх — что меняется?', opts:['Только 7-я','6-я и 7-я повышаются','Только 6-я','Ничего'], ans:'6-я и 7-я повышаются'},
+  {q:'Зачем повышают 7-ю в гармоническом миноре?', opts:['Для красоты','Усилить тяготение в тонику','Добавить диез в ключ','Это ошибка'], ans:'Усилить тяготение в тонику'},
+  {q:'Тоника — это...', opts:['Самая высокая нота','Первая ступень, главная опора','Пятая ступень','Последняя нота гаммы'], ans:'Первая ступень, главная опора'},
+  {q:'Ноты Соль гарм. минора — правильный набор?', opts:['Соль Ля Си♭ До Ре Ми♭ Фа♯','Соль Ля Си До Ре Ми Фа♯','Соль Ля♭ Си♭ До Ре Ми♭ Фа','Соль Ля Си♭ До Ре Ми Фа♯'], ans:'Соль Ля Си♭ До Ре Ми♭ Фа♯'},
+];
+
+let qi=0, sc=0, quizDone=false;
+
+function initQuiz() {
+  qi=0; sc=0; quizDone=false;
+  renderQ();
+}
+
+function renderQ() {
+  const el = document.getElementById('qz');
+  if (!el) return;
+  if (quizDone) {
+    const pct = sc/QS.length;
+    const e = pct>=0.9?'🔥':pct>=0.7?'⚡':pct>=0.5?'🎵':'📚';
+    const c = pct>=0.9?'Реально знаешь.':pct>=0.7?'Хорошо, повтори пробелы.':pct>=0.5?'Средне — перечитай главы.':'Вернись к теории.';
+    el.innerHTML = `<div class="res">
+      <div style="font-size:48px;margin-bottom:12px">${e}</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;margin-bottom:8px">${sc} / ${QS.length}</div>
+      <div style="font-size:13px;color:var(--m);margin-bottom:18px">${c}</div>
+      <button class="btn bp" onclick="initQuiz()">Ещё раз</button>
+    </div>`;
+    return;
+  }
+  const q = QS[qi];
+  el.innerHTML = `<div class="qcard">
+    <div class="qn">Вопрос ${qi+1} / ${QS.length}</div>
+    <div class="qq">${q.q}</div>
+    <div class="qo">${q.opts.map(o=>`<button class="ob" onclick="pick(this,'${o.replace(/'/g,"\\'")}','${q.ans.replace(/'/g,"\\'")}' )">${o}</button>`).join('')}</div>
+    <div class="qf" id="qf"></div>
+  </div>`;
+}
+
+function pick(btn, chosen, ans) {
+  btn.closest('.qo').querySelectorAll('.ob').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === ans) b.classList.add('ok');
+  });
+  const fb = document.getElementById('qf');
+  if (chosen === ans) {
+    btn.classList.add('ok'); sc++;
+    fb.textContent = '✓ Правильно'; fb.className = 'qf ok';
+  } else {
+    btn.classList.add('err');
+    fb.textContent = '✗ Правильно: ' + ans; fb.className = 'qf err';
+  }
+  setTimeout(() => {
+    qi++;
+    if (qi >= QS.length) quizDone = true;
+    renderQ();
+  }, 1200);
+}
+</script>
+</body>
+</html>

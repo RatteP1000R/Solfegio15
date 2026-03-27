@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сольфеджио — Часть 4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Onest:wght@300;400;500&display=swap');
+
+:root {
+  --bg:#08080e; --card:#0f0f1a; --border:#1e1e2e;
+  --a:#38bdf8; --a2:#818cf8; --a3:#34d399;
+  --t:#e2e2ee; --m:#555577;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font-family:'Onest',sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+
+.hdr{padding:30px 0 18px}
+.tag{font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:4px;color:var(--m);text-transform:uppercase;margin-bottom:8px}
+.ttl{font-family:'Unbounded',sans-serif;font-size:clamp(28px,7vw,50px);font-weight:900;line-height:1;background:linear-gradient(120deg,#fff 20%,var(--a) 60%,var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.sub{font-size:13px;color:var(--m)}
+
+.prog{margin:16px 0 22px}
+.prog-t{background:#1a1a2c;border-radius:99px;height:3px;overflow:hidden}
+.prog-f{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .4s}
+.prog-l{font-size:10px;color:var(--m);text-align:right;margin-top:4px;font-family:'Unbounded',sans-serif}
+
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:22px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex-shrink:0;padding:7px 13px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--m);font-family:'Onest',sans-serif;font-size:11px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.nb:hover{border-color:var(--a);color:var(--t)}
+.nb.act{background:var(--a);border-color:var(--a);color:#000}
+.nb.done{border-color:var(--a3);color:var(--a3)}
+
+.sec{display:none}
+.sec.on{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.ct{font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:2px;color:var(--a);text-transform:uppercase;margin-bottom:12px}
+p{font-size:14px;line-height:1.75;color:#c0c0de;margin-bottom:10px}
+p:last-child{margin-bottom:0}
+.hl{color:var(--a);font-weight:600}
+.hl2{color:var(--a2);font-weight:600}
+.hl3{color:var(--a3);font-weight:600}
+.hl4{color:#f472b6;font-weight:600}
+.hl5{color:#fbbf24;font-weight:600}
+
+.tw{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#0a0a14;padding:8px 11px;text-align:left;font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:1px;color:var(--m);border-bottom:1px solid var(--border)}
+td{padding:9px 11px;border-bottom:1px solid #111122;line-height:1.5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(56,189,248,.04)}
+
+/* CHORD VISUAL */
+.chord-vis{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.chord-block{background:#0a0a14;border:1px solid var(--border);border-radius:12px;padding:16px;flex:1;min-width:140px;transition:border-color .2s}
+.chord-block:hover{border-color:var(--a)}
+.chord-top{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--m);margin-bottom:8px;letter-spacing:1px}
+.chord-name{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;margin-bottom:8px}
+.chord-notes{display:flex;flex-direction:column;gap:4px}
+.chord-note{display:flex;align-items:center;gap:8px;font-size:13px}
+.chord-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.chord-formula{font-size:11px;color:var(--m);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+
+/* INTERVALS STACK */
+.istack{display:flex;flex-direction:column;gap:3px;margin:12px 0}
+.irow{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0a0a14;border-radius:8px;border:1px solid var(--border)}
+.irow-num{font-family:'Unbounded',sans-serif;font-size:10px;width:20px;color:var(--m);flex-shrink:0}
+.irow-bar{height:6px;border-radius:3px;transition:width .3s}
+.irow-label{font-size:12px;color:#c0c0de;margin-left:auto;flex-shrink:0}
+
+/* INVERSION */
+.inv-row{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.inv-box{flex:1;min-width:100px;background:#0a0a14;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.inv-title{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--m);margin-bottom:6px}
+.inv-notes{font-size:13px;font-weight:600;margin-bottom:4px}
+.inv-name{font-size:11px;color:var(--m)}
+
+/* SEPT GRID */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.sc2{background:#0a0a14;border:1px solid var(--border);border-radius:10px;padding:14px;transition:border-color .2s}
+.sc2:hover{border-color:var(--a)}
+.sc2-name{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;margin-bottom:5px}
+.sc2-formula{font-size:11px;color:var(--m);margin-bottom:5px}
+.sc2-ex{font-size:12px;color:#c0c0de;margin-bottom:4px}
+.sc2-char{font-size:11px;color:#555577}
+
+/* QUIZ */
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+.qn{font-family:'Unbounded',sans-serif;font-size:9px;color:var(--m);margin-bottom:8px}
+.qq{font-size:15px;font-weight:500;margin-bottom:16px;line-height:1.6}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ob{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#0a0a14;color:#c0c0de;font-family:'Onest',sans-serif;font-size:13px;cursor:pointer;text-align:left;transition:all .18s}
+.ob:hover:not(:disabled){border-color:var(--a);background:rgba(56,189,248,.08)}
+.ob.ok{border-color:var(--a3)!important;background:rgba(52,211,153,.1)!important;color:var(--a3)!important}
+.ob.err{border-color:#f472b6!important;background:rgba(244,114,182,.1)!important;color:#f472b6!important}
+.ob:disabled{cursor:default}
+.qf{font-size:13px;font-weight:500;min-height:18px}
+.qf.ok{color:var(--a3)}
+.qf.err{color:#f472b6}
+.res{background:var(--card);border:1px solid var(--a3);border-radius:14px;padding:30px 20px;text-align:center;margin-bottom:14px}
+
+.btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.btn{padding:11px 22px;border-radius:99px;border:none;font-family:'Onest',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.bp{background:var(--a);color:#000}
+.bp:hover{background:#7dd3fc}
+.bs{background:transparent;border:1px solid var(--border);color:var(--m)}
+.bs:hover{border-color:var(--a);color:var(--t)}
+
+@media(max-width:480px){
+  .qo{grid-template-columns:1fr}
+  .sg{grid-template-columns:1fr}
+  .chord-vis{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="tag">Артём · Курс · Часть 4</div>
+  <div class="ttl">АККОРДЫ</div>
+  <div class="sub">Трезвучия · Обращения · Септаккорды</div>
+  <div class="prog">
+    <div class="prog-t"><div class="prog-f" id="pf" style="width:12%"></div></div>
+    <div class="prog-l" id="pl">Глава 1 из 8</div>
+  </div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<!-- ===== SEC 0: ЧТО ТАКОЕ АККОРД ===== -->
+<div class="sec on" id="s0">
+  <div class="card">
+    <div class="ct">Что такое аккорд</div>
+    <p><span class="hl">Аккорд</span> — три и более ноты, звучащих одновременно. Основа любой гармонии.</p>
+    <p>Два звука одновременно — это <span class="hl2">интервал</span>, не аккорд. Аккорд начинается с трёх нот.</p>
+    <p>Самый базовый аккорд — <span class="hl3">трезвучие</span>: тоника + терция + квинта. Три ноты через ступень.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Как строится трезвучие</div>
+    <p>Берёшь любую ноту — это <span class="hl">тоника</span>. Добавляешь ноту через терцию вверх. Потом ещё одну ноту через терцию от второй.</p>
+    <p>Тип трезвучия определяется <span class="hl2">размером терций</span> — большая или малая первой:</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Тип</th><th>Терции</th><th>Полутоны</th><th>Звучание</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">Мажорное</span></td><td>Бол. + Мал.</td><td>4 + 3</td><td>Светлое</td></tr>
+          <tr><td><span class="hl2">Минорное</span></td><td>Мал. + Бол.</td><td>3 + 4</td><td>Тёмное</td></tr>
+          <tr><td><span class="hl4">Уменьшенное</span></td><td>Мал. + Мал.</td><td>3 + 3</td><td>Напряжённое</td></tr>
+          <tr><td><span class="hl5">Увеличенное</span></td><td>Бол. + Бол.</td><td>4 + 4</td><td>Загадочное</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns"><button class="btn bp" onclick="go(1)">Следующая →</button></div>
+</div>
+
+<!-- ===== SEC 1: ЧЕТЫРЕ ТИПА ТРЕЗВУЧИЙ ===== -->
+<div class="sec" id="s1">
+  <div class="card">
+    <div class="ct">Четыре типа — наглядно</div>
+    <p>Все четыре трезвучия от тоники <span class="hl">До</span>:</p>
+    <div class="chord-vis" id="chord4"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Как запомнить</div>
+    <p><span class="hl">Мажор:</span> 4+3 — «четыре сначала, три потом» — светло и устойчиво</p>
+    <p><span class="hl2">Минор:</span> 3+4 — «три сначала» — темнее, мягче</p>
+    <p><span class="hl4">Уменьшенное:</span> 3+3 — всё сжато — нестабильно, хочет разрешиться</p>
+    <p><span class="hl5">Увеличенное:</span> 4+4 — всё растянуто — загадочно, зависает</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(0)">← Назад</button>
+    <button class="btn bp" onclick="go(2)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 2: ОБРАЩЕНИЯ ===== -->
+<div class="sec" id="s2">
+  <div class="card">
+    <div class="ct">Обращения трезвучия</div>
+    <p>Один и тот же аккорд можно «перевернуть» — поставить нижней нотой не тонику. Это называется <span class="hl">обращение</span>.</p>
+    <p>Звучат немного по-разному, но это всё тот же аккорд. Обращения нужны для <span class="hl2">плавного голосоведения</span> — чтобы мелодия не прыгала большими скачками.</p>
+  </div>
+  <div class="card">
+    <div class="ct">До мажор — три положения</div>
+    <div class="inv-row">
+      <div class="inv-box" style="border-color:#38bdf833">
+        <div class="inv-title">Основной вид</div>
+        <div class="inv-notes" style="color:var(--a)">До–Ми–Соль</div>
+        <div class="inv-name">Тоника снизу</div>
+      </div>
+      <div class="inv-box" style="border-color:#818cf833">
+        <div class="inv-title">I обращение</div>
+        <div class="inv-notes" style="color:var(--a2)">Ми–Соль–До</div>
+        <div class="inv-name">Секстаккорд</div>
+      </div>
+      <div class="inv-box" style="border-color:#34d39933">
+        <div class="inv-title">II обращение</div>
+        <div class="inv-notes" style="color:var(--a3)">Соль–До–Ми</div>
+        <div class="inv-name">Квартсекстаккорд</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Как называются обращения</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Положение</th><th>Нижняя нота</th><th>Название</th><th>Обозначение</th></tr></thead>
+        <tbody>
+          <tr><td>Основной вид</td><td>Тоника (I)</td><td>Трезвучие</td><td>53</td></tr>
+          <tr><td>I обращение</td><td>Терция (III)</td><td><span class="hl2">Секстаккорд</span></td><td>6</td></tr>
+          <tr><td>II обращение</td><td>Квинта (V)</td><td><span class="hl3">Квартсекстаккорд</span></td><td>64</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:13px;margin-top:4px">Цифры в обозначении — интервалы от нижней ноты до остальных. 53 = квинта+терция снизу, 6 = секста+терция, 64 = секста+кварта.</p>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(1)">← Назад</button>
+    <button class="btn bp" onclick="go(3)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 3: СЕПТАККОРД — ЧТО ЭТО ===== -->
+<div class="sec" id="s3">
+  <div class="card">
+    <div class="ct">Септаккорд</div>
+    <p><span class="hl">Септаккорд</span> = трезвучие + ещё одна терция сверху. Получается <span class="hl2">4 ноты</span>.</p>
+    <p>Называется «септ» потому что между крайними нотами — интервал <span class="hl3">септима</span> (7 ступеней).</p>
+    <p>Обозначается цифрой <span class="hl">7</span> после названия аккорда: Dm7, G7, Cmaj7, Am7.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Структура септаккорда</div>
+    <div class="istack">
+      <div class="irow">
+        <div class="irow-num">I</div>
+        <div style="font-size:13px;color:var(--a);font-weight:600">До — тоника</div>
+      </div>
+      <div class="irow" style="padding-left:30px">
+        <div class="irow-num" style="color:#555577">↕</div>
+        <div style="font-size:11px;color:var(--m)">терция (3–4 полутона)</div>
+      </div>
+      <div class="irow">
+        <div class="irow-num">III</div>
+        <div style="font-size:13px;color:#c0c0de">Ми</div>
+      </div>
+      <div class="irow" style="padding-left:30px">
+        <div class="irow-num" style="color:#555577">↕</div>
+        <div style="font-size:11px;color:var(--m)">терция (3–4 полутона)</div>
+      </div>
+      <div class="irow">
+        <div class="irow-num">V</div>
+        <div style="font-size:13px;color:#c0c0de">Соль</div>
+      </div>
+      <div class="irow" style="padding-left:30px">
+        <div class="irow-num" style="color:#555577">↕</div>
+        <div style="font-size:11px;color:var(--m)">ещё одна терция</div>
+      </div>
+      <div class="irow">
+        <div class="irow-num">VII</div>
+        <div style="font-size:13px;color:var(--a2);font-weight:600">Си — септима</div>
+      </div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(2)">← Назад</button>
+    <button class="btn bp" onclick="go(4)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 4: ВИДЫ СЕПТАККОРДОВ ===== -->
+<div class="sec" id="s4">
+  <div class="card">
+    <div class="ct">Основные виды септаккордов</div>
+    <p>Септаккордов много — комбинации трезвучия и вида септимы. Вот главные четыре:</p>
+    <div class="sg" id="sg-main"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Обозначения в современной записи</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Тип</th><th>Обозначение</th><th>Пример от До</th></tr></thead>
+        <tbody>
+          <tr><td><span class="hl">Большой мажорный</span></td><td>maj7 / Δ7</td><td>Cmaj7</td></tr>
+          <tr><td><span class="hl2">Малый минорный</span></td><td>m7</td><td>Dm7, Am7</td></tr>
+          <tr><td><span class="hl4">Доминантовый</span></td><td>7</td><td>G7, C7</td></tr>
+          <tr><td><span class="hl3">Уменьшенный</span></td><td>dim7 / °7</td><td>Bdim7</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(3)">← Назад</button>
+    <button class="btn bp" onclick="go(5)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 5: ДОМИНАНТОВЫЙ СЕПТАККОРД ===== -->
+<div class="sec" id="s5">
+  <div class="card">
+    <div class="ct">Доминантовый септаккорд — самый важный</div>
+    <p><span class="hl">V7</span> — доминантовый септаккорд. Строится на V ступени тональности.</p>
+    <p>Это <span class="hl2">самый напряжённый</span> аккорд в тональности. Он создаёт мощное тяготение к тонике — сильнее чем просто доминанта без септимы.</p>
+    <p>В До мажоре: V ступень — Соль. Значит V7 = <span class="hl3">Соль–Си–Ре–Фа</span>.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Почему он такой напряжённый</div>
+    <p>Внутри V7 спрятан <span class="hl2">тритон</span> — самый нестабильный интервал. Между Си и Фа — ровно 6 полутонов.</p>
+    <p>Си тяготеет <span class="hl">вверх</span> в До. Фа тяготеет <span class="hl">вниз</span> в Ми. Два противоположных движения одновременно — отсюда и напряжение.</p>
+    <p>Разрешение V7 → I — это <span class="hl3">каденция</span>. Финальная точка музыкальной мысли.</p>
+  </div>
+  <div class="card">
+    <div class="ct">V7 в разных тональностях</div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Тональность</th><th>V ступень</th><th>V7</th></tr></thead>
+        <tbody>
+          <tr><td>До мажор</td><td>Соль</td><td><span class="hl">Соль–Си–Ре–Фа</span></td></tr>
+          <tr><td>Соль мажор</td><td>Ре</td><td><span class="hl2">Ре–Фа♯–Ля–До</span></td></tr>
+          <tr><td>Ля минор</td><td>Ми</td><td><span class="hl3">Ми–Соль♯–Си–Ре</span></td></tr>
+          <tr><td>Соль минор</td><td>Ре</td><td><span class="hl4">Ре–Фа♯–Ля–До</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(4)">← Назад</button>
+    <button class="btn bp" onclick="go(6)">Следующая →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 6: ОБРАЩЕНИЯ СЕПТАККОРДА ===== -->
+<div class="sec" id="s6">
+  <div class="card">
+    <div class="ct">Обращения септаккорда</div>
+    <p>У септаккорда 4 ноты — значит <span class="hl">4 положения</span>: основной вид + три обращения.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Положение</th><th>Нижняя нота</th><th>Название</th><th>Обозначение</th></tr></thead>
+        <tbody>
+          <tr><td>Основной вид</td><td>I (тоника)</td><td>Септаккорд</td><td>7</td></tr>
+          <tr><td>I обращение</td><td>III (терция)</td><td><span class="hl">Квинтсекстаккорд</span></td><td>65</td></tr>
+          <tr><td>II обращение</td><td>V (квинта)</td><td><span class="hl2">Терцквартаккорд</span></td><td>43</td></tr>
+          <tr><td>III обращение</td><td>VII (септима)</td><td><span class="hl3">Секундаккорд</span></td><td>2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Пример — G7 (Соль–Си–Ре–Фа)</div>
+    <div class="inv-row">
+      <div class="inv-box" style="border-color:#38bdf833">
+        <div class="inv-title">Осн. вид (7)</div>
+        <div class="inv-notes" style="color:var(--a);font-size:11px">Соль–Си–Ре–Фа</div>
+      </div>
+      <div class="inv-box" style="border-color:#818cf833">
+        <div class="inv-title">I обр. (65)</div>
+        <div class="inv-notes" style="color:var(--a2);font-size:11px">Си–Ре–Фа–Соль</div>
+      </div>
+      <div class="inv-box" style="border-color:#34d39933">
+        <div class="inv-title">II обр. (43)</div>
+        <div class="inv-notes" style="color:var(--a3);font-size:11px">Ре–Фа–Соль–Си</div>
+      </div>
+      <div class="inv-box" style="border-color:#f472b633">
+        <div class="inv-title">III обр. (2)</div>
+        <div class="inv-notes" style="color:#f472b6;font-size:11px">Фа–Соль–Си–Ре</div>
+      </div>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn bs" onclick="go(5)">← Назад</button>
+    <button class="btn bp" onclick="go(7)">Квиз →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 7: КВИЗ ===== -->
+<div class="sec" id="s7">
+  <div class="card" style="border-color:#38bdf833;margin-bottom:14px">
+    <div class="ct">Квиз — 10 вопросов</div>
+    <p>Аккорды, обращения, септаккорды. Проверь что осело.</p>
+  </div>
+  <div id="qz"></div>
+  <div class="btns"><button class="btn bs" onclick="go(6)">← Назад</button></div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+const CHS = ['Что такое аккорд','Типы трезвучий','Обращения','Септаккорд','Виды септ.','Доминант. V7','Обр. септ.','Квиз'];
+let cur = 0;
+const visited = new Set([0]);
+
+function buildNav() {
+  document.getElementById('nav').innerHTML = CHS.map((c,i) =>
+    `<button class="nb${cur===i?' act':visited.has(i)&&cur!==i?' done':''}" onclick="go(${i})">${i+1}. ${c}</button>`
+  ).join('');
+}
+
+function go(i) {
+  document.getElementById('s'+cur).classList.remove('on');
+  document.getElementById('s'+i).classList.add('on');
+  cur = i; visited.add(i);
+  buildNav();
+  const pct = Math.round(visited.size / CHS.length * 100);
+  document.getElementById('pf').style.width = pct + '%';
+  document.getElementById('pl').textContent = `Глава ${i+1} из ${CHS.length}`;
+  document.getElementById('s'+i).scrollIntoView({behavior:'smooth', block:'start'});
+  if (i === 7) initQuiz();
+}
+
+buildNav();
+
+// ── CHORD VISUAL ────────────────────────────────────────────────────────────
+const CHORDS4 = [
+  { type:'Мажорное', name:'До–Ми–Соль', formula:'4+3 пт.', color:'#38bdf8',
+    notes:[{n:'До',c:'#38bdf8'},{n:'Ми',c:'#c0c0de'},{n:'Соль',c:'#c0c0de'}] },
+  { type:'Минорное', name:'До–Ми♭–Соль', formula:'3+4 пт.', color:'#818cf8',
+    notes:[{n:'До',c:'#818cf8'},{n:'Ми♭',c:'#c0c0de'},{n:'Соль',c:'#c0c0de'}] },
+  { type:'Уменьшенное', name:'До–Ми♭–Соль♭', formula:'3+3 пт.', color:'#f472b6',
+    notes:[{n:'До',c:'#f472b6'},{n:'Ми♭',c:'#c0c0de'},{n:'Соль♭',c:'#c0c0de'}] },
+  { type:'Увеличенное', name:'До–Ми–Соль♯', formula:'4+4 пт.', color:'#fbbf24',
+    notes:[{n:'До',c:'#fbbf24'},{n:'Ми',c:'#c0c0de'},{n:'Соль♯',c:'#c0c0de'}] },
+];
+
+document.getElementById('chord4').innerHTML = CHORDS4.map(c => `
+  <div class="chord-block" style="border-color:${c.color}33">
+    <div class="chord-top">${c.type.toUpperCase()}</div>
+    <div class="chord-name" style="color:${c.color}">${c.name}</div>
+    <div class="chord-notes">
+      ${c.notes.map(n => `<div class="chord-note"><div class="chord-dot" style="background:${n.c}"></div><span style="color:${n.c}">${n.n}</span></div>`).join('')}
+    </div>
+    <div class="chord-formula">${c.formula}</div>
+  </div>
+`).join('');
+
+// ── SEPT GRID ───────────────────────────────────────────────────────────────
+const SEPTS = [
+  { name:'Большой мажорный', formula:'Мажор + бол. септима', ex:'Cmaj7: До–Ми–Соль–Си', char:'Мягкий, джазовый', color:'#38bdf8' },
+  { name:'Малый минорный', formula:'Минор + мал. септима', ex:'Am7: Ля–До–Ми–Соль', char:'Тёмный, мягкий', color:'#818cf8' },
+  { name:'Доминантовый', formula:'Мажор + мал. септима', ex:'G7: Соль–Си–Ре–Фа', char:'Напряжённый, тритон внутри', color:'#f472b6' },
+  { name:'Уменьшенный', formula:'Умен. + умен. септима', ex:'Bdim7: Си–Ре–Фа–Ля♭', char:'Максим. напряжение', color:'#fbbf24' },
+];
+
+document.getElementById('sg-main').innerHTML = SEPTS.map(s => `
+  <div class="sc2" style="border-color:${s.color}33">
+    <div class="sc2-name" style="color:${s.color}">${s.name}</div>
+    <div class="sc2-formula">${s.formula}</div>
+    <div class="sc2-ex">${s.ex}</div>
+    <div class="sc2-char">${s.char}</div>
+  </div>
+`).join('');
+
+// ── QUIZ ────────────────────────────────────────────────────────────────────
+const QS = [
+  {q:'С какого количества нот начинается аккорд?', opts:['2','3','4','5'], ans:'3'},
+  {q:'Мажорное трезвучие строится по формуле (полутоны):', opts:['3+4','4+3','3+3','4+4'], ans:'4+3'},
+  {q:'Как называется I обращение трезвучия?', opts:['Квартсекстаккорд','Секстаккорд','Септаккорд','Терцквартаккорд'], ans:'Секстаккорд'},
+  {q:'Как называется II обращение трезвучия?', opts:['Секстаккорд','Квинтсекстаккорд','Квартсекстаккорд','Терцквартаккорд'], ans:'Квартсекстаккорд'},
+  {q:'Сколько нот в септаккорде?', opts:['3','4','5','6'], ans:'4'},
+  {q:'Какой интервал спрятан внутри доминантового септаккорда?', opts:['Октава','Квинта','Тритон','Кварта'], ans:'Тритон'},
+  {q:'V7 в До мажоре — это...', opts:['До–Ми–Соль–Си','Соль–Си–Ре–Фа','Фа–Ля–До–Ми','Ре–Фа–Ля–До'], ans:'Соль–Си–Ре–Фа'},
+  {q:'Уменьшенное трезвучие строится по формуле:', opts:['4+3','3+4','4+4','3+3'], ans:'3+3'},
+  {q:'Как обозначается III обращение септаккорда?', opts:['7','65','43','2'], ans:'2'},
+  {q:'Доминантовый септаккорд — это...', opts:['Минор + бол. септима','Мажор + бол. септима','Мажор + мал. септима','Минор + мал. септима'], ans:'Мажор + мал. септима'},
+];
+
+let qi=0, sc=0, quizDone=false;
+
+function initQuiz() { qi=0; sc=0; quizDone=false; renderQ(); }
+
+function renderQ() {
+  const el = document.getElementById('qz');
+  if (!el) return;
+  if (quizDone) {
+    const pct = sc/QS.length;
+    const e = pct>=0.9?'🔥':pct>=0.7?'⚡':pct>=0.5?'🎵':'📚';
+    const c = pct>=0.9?'Реально знаешь.':pct>=0.7?'Хорошо, повтори пробелы.':pct>=0.5?'Средне — перечитай главы.':'Вернись к теории.';
+    el.innerHTML = `<div class="res">
+      <div style="font-size:48px;margin-bottom:12px">${e}</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;margin-bottom:8px">${sc} / ${QS.length}</div>
+      <div style="font-size:13px;color:var(--m);margin-bottom:18px">${c}</div>
+      <button class="btn bp" onclick="initQuiz()">Ещё раз</button>
+    </div>`;
+    return;
+  }
+  const q = QS[qi];
+  el.innerHTML = `<div class="qcard">
+    <div class="qn">Вопрос ${qi+1} / ${QS.length}</div>
+    <div class="qq">${q.q}</div>
+    <div class="qo">${q.opts.map(o=>`<button class="ob" onclick="pick(this,'${o.replace(/'/g,"\\'")}','${q.ans.replace(/'/g,"\\'")}' )">${o}</button>`).join('')}</div>
+    <div class="qf" id="qf"></div>
+  </div>`;
+}
+
+function pick(btn, chosen, ans) {
+  btn.closest('.qo').querySelectorAll('.ob').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim() === ans) b.classList.add('ok');
+  });
+  const fb = document.getElementById('qf');
+  if (chosen === ans) {
+    btn.classList.add('ok'); sc++;
+    fb.textContent = '✓ Правильно'; fb.className = 'qf ok';
+  } else {
+    btn.classList.add('err');
+    fb.textContent = '✗ Правильно: ' + ans; fb.className = 'qf err';
+  }
+  setTimeout(() => { qi++; if (qi >= QS.length) quizDone = true; renderQ(); }, 1200);
+}
+</script>
+</body>
+</html>
